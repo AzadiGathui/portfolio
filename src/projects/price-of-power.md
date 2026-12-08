@@ -4,6 +4,7 @@ tagline: Energy & Affordability
 client: Independent
 industry: Energy & Data
 role: Researcher & Designer
+cardLabel: Researcher + Designer
 deliverables: Interactive data visualisation (Tableau Public)
 order: 5
 coverImage: /assets/images/projects/ren/cover-header.jpg

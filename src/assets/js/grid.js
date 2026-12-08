@@ -18,11 +18,11 @@
   html.classList.add("show-grid");
 
   const TOLERANCE = 0.6; // px: browsers round line positions to device pixels
-  const TEXT = "h1, h2, h3, h4, p, :is(.prose, .entry__text, .entry__roles, .team, .toc) li, dt, dd, figcaption, blockquote, .label, .caption, .row__date, .entry__date, .tl__name, .tl__year";
-  const LEFT_OUT = ".toc, .flow, .note, .annot__note, .rw, .faces, .tip, .tool, .frame--polaroid, .key, .toc-pill, .to-top, .reading-bar, .keys, .mat__tools, .tl__track, button, .visually-hidden, [aria-hidden='true']";
+  const TEXT = "h1, h2, h3, h4, p, :is(.prose, .entry__text, .team, .toc) li, dt, dd, figcaption, blockquote, .label, .caption, .row__date";
+  const LEFT_OUT = ".toc, .flow, .note, .annot__note, .rw, .faces, .tip, .tool, .frame--polaroid, .key, .toc-pill, .to-top, .reading-bar, .keys, .mat__tools, button, .visually-hidden, [aria-hidden='true']";
 
   // Half the font's ascent less its descent, as in style.css (--k)
-  const offsetOf = (style) => /JetBrains/.test(style.fontFamily) ? 0.36 : /Caveat/.test(style.fontFamily) ? 0.33 : 0.364;
+  const offsetOf = (style) => /JetBrains/.test(style.fontFamily) ? 0.36 : 0.364;
   const off = (value, step) => {
     const past = ((value % step) + step) % step;
     return Math.min(past, step - past);
@@ -51,6 +51,7 @@
     for (const el of content.querySelectorAll(":scope > *, :scope > .area > *")) {
       const style = getComputedStyle(el);
       if (!shown(el) || el.matches(TEXT) || style.position === "absolute" || style.position === "sticky" || style.display === "contents") continue;   // text is checked by its baseline, below
+      if (el.parentElement !== content && getComputedStyle(el.parentElement).getPropertyValue("--unsnapped")) continue;   // inside a frame that spaces its own blocks (style.css)
       checked++;
       const by = off(el.getBoundingClientRect().top - origin, cell);
       if (by > TOLERANCE) problems.push({ kind: "block", by: +by.toFixed(1), what: describe(el), el });

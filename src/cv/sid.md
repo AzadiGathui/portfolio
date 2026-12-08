@@ -1,14 +1,13 @@
 ---
 parent: freelance
 title: "Laid out the 300-page Kenya Energy Atlas for SID"
-thumb: "/assets/images/projects/efw/EFW hero mockup.png"
+thumb: /assets/images/resume/thumbs/sid.jpg
 org: Society for International Development (SID)
 short: SID Kenya
 start: 2021-10
 end: 2021-12
 tags: [Adobe InDesign, Complex layouts, Data visualisation]
 link: /projects/kenya-energy-atlas/
-timeline: { lane: editorial }
 images:
   - { src: /assets/images/projects/efw/EFW hero mockup.png, alt: "Kenya Energy Atlas mockup" }
   - { src: /assets/images/projects/efw/ch11-woodfuel-use.jpg, alt: "Woodfuel use infographic on a green page" }

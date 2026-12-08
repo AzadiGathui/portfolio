@@ -1,5 +1,6 @@
 ---
 parent: data-science
+thumb: /assets/images/resume/thumbs/iucn.jpg
 order: 3
 title: "Predicted threat status for Kenya’s data-deficient species"
 start: 2026

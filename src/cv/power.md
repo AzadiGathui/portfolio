@@ -1,5 +1,6 @@
 ---
 parent: data-science
+thumb: /assets/images/resume/thumbs/power.jpg
 order: 4
 title: "Analysed Kenya’s electricity pricing in a Tableau dashboard"
 start: 2025

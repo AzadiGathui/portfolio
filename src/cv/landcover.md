@@ -1,5 +1,6 @@
 ---
 parent: data-science
+thumb: /assets/images/resume/thumbs/landcover.jpg
 order: 2
 title: "Trained a CNN land-cover classifier on Sentinel-2 imagery"
 start: 2026

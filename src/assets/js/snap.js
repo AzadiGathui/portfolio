@@ -8,9 +8,7 @@
   // Reversed, so a block nested inside another is sized before its parent measures it
   const sheets = [...content.querySelectorAll("[data-snap]")].reverse();
 
-  // The bottom of a CV entry's content, measured from its children: scrollHeight
-  // can leave out the entry's bottom padding (when it is laid out as a block, on a
-  // phone), which then comes up short or missing
+  // The bottom of a block's content, measured from its children
   function contentBox(sheet) {
     let top = Infinity, bottom = -Infinity;
     for (const child of sheet.children) {
@@ -74,7 +72,7 @@
         const style = getComputedStyle(el);
         // where the block's box is, without the baseline nudge (style.css) moving its text
         const nudge = style.translate === "none" ? 0 : parseFloat(style.translate.split(" ")[1]) || 0;
-        const onMat = isPanel || el.classList.contains("spread-grid");
+        const onMat = isPanel || el.matches(".spread-grid, .study--gallery .spread-reel");
         const step = onMat ? cell : line;
         const past = ((el.getBoundingClientRect().top - nudge - (onMat ? matTop : top)) % step + step) % step;
         if (past > 0.5 && step - past > 0.5) el.style.marginTop = `${parseFloat(style.marginTop) + step - past}px`;
@@ -90,7 +88,7 @@
   // height, starts part-way into a unit; this tells CSS by how much
   // (--top-off), so its baselines still land on the unit. Read everything
   // first, then write: one layout.
-  const TEXT = "h1, h2, h3, h4, p, li, dt, dd, figcaption, blockquote, .label, .caption, .row__date, .entry__date, .tl__name, .tl__year, .facts > div";
+  const TEXT = "h1, h2, h3, h4, p, li, dt, dd, figcaption, blockquote, .label, .caption, .row__date, .facts > div";
   function settleBaselines() {
     const unit = parseFloat(getComputedStyle(content).getPropertyValue("--unit")) || 4;
     const origin = content.getBoundingClientRect().top;
@@ -105,11 +103,48 @@
     });
   }
 
+  // A publication page's pictures (style.css, "Publication pages"): each frame is made whole squares
+  // tall, from the shape the HTML gives the picture, so it is right before the picture has loaded
+  function frameSpreads(cell) {
+    for (const img of content.querySelectorAll(".study--gallery .spread-grid img")) {
+      const shape = img.getAttribute("width") / img.getAttribute("height") || img.naturalWidth / img.naturalHeight;
+      if (!shape) continue;
+      const figure = img.closest(".annotated");
+      const frame = figure || img;
+      const pad = parseFloat(getComputedStyle(frame).paddingLeft);
+      const tall = (frame.offsetWidth - 2 * pad) / shape;
+      if (figure) {   // rounded up, the spare shared above and below: the picture keeps its full width
+        figure.style.setProperty("--py", `${(Math.ceil((tall + 2 * pad) / cell - 0.01) * cell - tall) / 2}px`);
+      } else {
+        img.style.setProperty("--fh", `${Math.max(1, Math.round((tall + 2 * pad) / cell)) * cell}px`);
+      }
+    }
+    // .spread-grid--even: the frames that share a row are all as tall as its tallest
+    for (const spread of content.querySelectorAll(".study--gallery .spread-grid--even")) {
+      const rows = new Map();
+      for (const img of spread.querySelectorAll("img")) rows.set(img.offsetTop, [...(rows.get(img.offsetTop) || []), img]);
+      for (const row of rows.values()) {
+        const tallest = Math.max(...row.map((img) => parseFloat(img.style.getPropertyValue("--fh")) || 0));
+        for (const img of row) img.style.setProperty("--fh", `${tallest}px`);
+      }
+    }
+  }
+
+  // ...and its written chapters are whole squares tall, so the frames after them start on a line
+  function roundChapters(cell) {
+    for (const body of content.querySelectorAll(".study--gallery .prose > .article-body")) {
+      body.style.minHeight = "";
+      body.style.minHeight = `${Math.ceil(body.offsetHeight / cell - 0.01) * cell}px`;
+    }
+  }
+
   function snap() {
     const cell = parseFloat(getComputedStyle(content).gridAutoRows);
     if (!cell) return;
+    frameSpreads(cell);
     sizeSheets(cell);
     keepRhythm(cell);
+    roundChapters(cell);
     // Collages line up once the blocks above them have their final heights;
     // then the blocks holding them are sized again
     if (spreads.length) {
@@ -119,52 +154,27 @@
     settleBaselines(); // last: everything is where it will stay
   }
 
-  // Blocks marked [data-cells] (a CV card's details, a row's line, an open
-  // row's text, the CV's intro) end on a mat line, so the next thing starts
-  // on one. Measured at their own height first, top to bottom.
-  // An open row's line isn't rounded: its text follows straight on (rounding
-  // both left a band of up to a square between a title and its story), and
-  // the text then ends on a mat line, measured from where it starts. Offsets
-  // are measured from the card (whose own top is a mat line), so a card
-  // still sliding into view doesn't upset them.
-  function roundCells(scope, cell) {
-    const cells = [...scope.querySelectorAll("[data-cells]")];
-    for (const el of cells) el.style.minHeight = "";
-    for (const el of cells) {
-      const height = el.offsetHeight;   // 0 inside a closed row: left alone
-      if (!height) continue;
-      if (el.matches("details[open] > summary")) continue;
-      const from = (el.closest(".entry") || content).getBoundingClientRect().top;
-      const into = ((el.getBoundingClientRect().top - from) % cell + cell) % cell;
-      const start = into < 0.5 || cell - into < 0.5 ? 0 : into;
-      el.style.minHeight = `${Math.ceil((start + height) / cell - 0.01) * cell - start}px`;
-    }
-  }
-
   function sizeSheet(sheet, cell) {
-    roundCells(sheet, cell);
-    const isEntry = sheet.classList.contains("entry");
-    if (isEntry) sheet.style.removeProperty("--slack");
     const isFacts = sheet.classList.contains("facts");
     if (isFacts) for (const name of ["--facts-gap", "--facts-top", "--facts-bottom"]) sheet.style.removeProperty(name); // measured at the least it needs
     sheet.style.gridRow = "span 1"; // let it shrink before measuring (the whole
     // shorthand: CSS "span N" lives in grid-row-start, so setting only the end is ignored)
     const pad = getComputedStyle(sheet);
     let height = sheet.scrollHeight;
+    // A block that spaces its own contents (--unsnapped, style.css: the CV's intro and card lists)
+    // is measured from them: its border overlaps the next mat line (a -1px margin), so the
+    // box would read a pixel over and take an extra, empty square.
     // The facts too are measured from their rows: a team member's tooltip hangs below the last
     // one (absolutely placed, hidden until hover) and scrollHeight would count it, leaving a
     // square of empty table under the faces. The tooltip may cross the table's edge instead.
-    if (isEntry || sheet.classList.contains("facts")) {
+    if (isFacts || pad.getPropertyValue("--unsnapped")) {
       const { bottom } = contentBox(sheet);
       // padding-top is the start of the content, so content bottom + padding-bottom is the whole box.
-      // Not scrollHeight: a closed row's hidden contents still count towards it
-      if (bottom > -Infinity) height = bottom - sheet.getBoundingClientRect().top + parseFloat(pad.paddingBottom);
+      // (less that -1px margin: the box is a pixel taller than its squares)
+      if (bottom > -Infinity) height = bottom - sheet.getBoundingClientRect().top + parseFloat(pad.paddingBottom) + (isFacts ? 0 : Math.min(0, parseFloat(pad.marginBottom)));
     }
     const rows = Math.max(1, Math.ceil(height / cell));
     sheet.style.gridRow = `span ${rows}`;
-    // A CV card: what rounding up to whole cells leaves over goes below
-    // its content, never above, so its title doesn't move when a row
-    // opens or closes (style.css adds --slack to the bottom padding)
     // The facts: what rounding up to whole cells leaves over is shared out evenly, in whole units,
     // as the same gap above the first row, between the rows and below the last, so the table is
     // centred in its container and every line of text stays on the unit
@@ -185,7 +195,6 @@
         sheet.style.setProperty("--facts-bottom", `${extra - top - (n - 1) * gap}px`);
       }
     }
-    if (isEntry) sheet.style.setProperty("--slack", `${Math.max(0, rows * cell - height)}px`);
   }
 
   function sizeSheets(cell) {
@@ -207,26 +216,17 @@
   }).observe(content);
   document.fonts?.ready.then(snap);
   window.matSnap = snap; // grid.js runs it again before measuring
-  // Opening or closing a <details> (a CV row) changes its card's height:
-  // at once (cv.js dispatches "toggle" when it opens many), and then
-  // every frame while the row animates, re-sizing only that card
+  // A <details> opening or closing (a case study's "Run it locally") moves
+  // everything below it
   content.addEventListener("toggle", snap, true);
-  const growing = new Set();
-  const rowsWatch = new ResizeObserver((changed) => {
-    for (const { target } of changed) growing.add(target.closest(".entry"));
-    requestAnimationFrame(() => {
-      const cell = parseFloat(getComputedStyle(content).gridAutoRows);
-      if (cell) growing.forEach((sheet) => sheet && sizeSheet(sheet, cell));
-      growing.clear();
-    });
-  });
-  content.querySelectorAll(".entry__rows").forEach((rows) => rowsWatch.observe(rows));
-  // So does an image arriving without its size known in advance (a remote
-  // one, an embed): once per frame, however many load together
-  let queued = false;
-  content.addEventListener("load", () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; snap(); });
+  // So can an image arriving without its size known in advance (a remote
+  // one, an embed): on the next frame. One with width and height in the HTML
+  // has its space held and can only be a pixel out, so those are put right
+  // once, when they stop arriving (a pass for each of a hundred
+  // pictures stalled the page for seconds)
+  let queued = 0;
+  content.addEventListener("load", ({ target }) => {
+    clearTimeout(queued);
+    queued = setTimeout(snap, target.matches("img[width][height]") ? 300 : 16);
   }, true);
 })();

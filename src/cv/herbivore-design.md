@@ -1,5 +1,6 @@
 ---
 parent: herbivore
+thumb: /assets/images/resume/thumbs/herbivore-design.jpg
 title: "Designed posters and social media for a garden centre"
 images:
   - { src: /assets/images/resume/herbivore/herbivore-01.png, alt: "Herbivore Garden Center poster: Children's Gardening Classes, with a girl potting a plant" }

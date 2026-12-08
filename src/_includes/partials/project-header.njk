@@ -51,7 +51,7 @@
 {%- set headerPosition = cardPosition if cardImage else coverPosition %}
 {%- if headerCover %}
 <figure class="sheet cover" style="--h: 6">
-  <div class="frame frame--plain"><img src="{{ headerCover }}" alt="" sizes="(max-width: 720px) 90vw, 880px" loading="eager"{% if headerPosition %} style="object-position: {{ headerPosition }}"{% endif %}></div>
+  <div class="frame frame--plain"><img src="{{ headerCover }}" alt="" sizes="(max-width: 720px) 90vw, 880px" loading="eager" style="background-color: placeholder({{ headerCover }}){% if headerPosition %}; object-position: {{ headerPosition }}{% endif %}"></div>
   {%- if thumbnail %}
   {%- if thumbnailKind == 'phone' and mockupImage %}
   <span class="card__art card__art--phone"><span class="phone-frame"><img src="{{ mockupImage }}" alt="" sizes="(max-width: 720px) 30vw, 216px" loading="eager"></span></span>

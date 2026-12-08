@@ -1,5 +1,6 @@
 ---
 parent: data-science
+thumb: /assets/images/resume/thumbs/edm.jpg
 order: 1
 title: "Built a satellite land-cover change monitor (U-Net, Streamlit)"
 start: 2026

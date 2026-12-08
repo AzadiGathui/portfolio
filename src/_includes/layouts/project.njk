@@ -20,10 +20,11 @@ tools:
 
 {% include "partials/project-header.njk" %}
 
-<div class="gap" aria-hidden="true"></div>
+{#- gallery: true (the publications): its sections lie a square apart -#}
+<div class="gap" aria-hidden="true"{% if gallery %} style="--rows: 1"{% endif %}></div>
 
 <!-- The story: contents on the left stick while the body scrolls -->
-<div class="sheet area study{% if sidebar == false %} study--centred{% endif %}" data-snap>
+<div class="sheet area study{% if sidebar == false %} study--centred{% endif %}{% if gallery %} study--gallery{% endif %}" data-snap>
   {#- sidebar: false drops the contents column and lets the story run the full width, its headings and text in a centred column (the contents still open from the reading bar on a phone) #}
   {%- if toc.length and sidebar != false %}
   <nav class="toc" aria-label="On this page">
@@ -39,7 +40,7 @@ tools:
   </div>
 </div>
 
-<div class="gap" aria-hidden="true"></div>
+<div class="gap" aria-hidden="true"{% if gallery %} style="--rows: 1"{% endif %}></div>
 
 <nav class="sheet area pager" aria-label="Project navigation">
   {%- for dir, p in [["prev", prev], ["next", next]] %}

@@ -100,17 +100,17 @@ permalink: /projects/jireh-health/
 
 <div class="article-body">
 
-{% chapter { label: "The challenge", title: "In Kenya, a medical bill is a family fundraiser.", id: "overview", toc: "Challenge", lede: "Most care is paid for at a hospital counter, often for someone else, often with less on M-Pesa than the invoice says." } %}
+{% chapter { label: "The challenge", title: "In Kenya, a medical bill is a family fundraiser.", id: "overview", lede: "Most care is paid for at a hospital counter, often for someone else, often with less on M-Pesa than the invoice says." } %}
 
 {% filter oneLine %}{% include "partials/jireh/trio.njk" %}{% endfilter %}
 
 The gap is covered by phone calls to family and by borrowing on terms nobody has time to read. Jireh turns that informal support into structure; my job was to make it feel as simple as sending money on M-Pesa, the bar every Kenyan user compares us to.
 
-{% chapter { label: "Research", title: "The research that shaped my decisions.", id: "research", toc: "Research", lede: "I started with what had been written, then spent my first week at partner facilities and ran focus groups with the people we were designing for." } %}
+{% chapter { label: "Research", title: "The research that shaped my decisions.", id: "research", lede: "I started with what had been written, then spent my first week at partner facilities and ran focus groups with the people we were designing for." } %}
 
 {% filter oneLine %}{% include "partials/study/research.njk" %}{% endfilter %}
 
-{% chapter { label: "Pay for others as easily as for yourself", title: "A Circle of family and friends backs a small interest-free credit line", id: "circle", toc: "Circle", lede: "The hard part was explaining shared responsibility without sounding like a debt collector." } %}
+{% chapter { label: "Pay for others as easily as for yourself", title: "A Circle of family and friends backs a small interest-free credit line", id: "circle", lede: "The hard part was explaining shared responsibility without sounding like a debt collector." } %}
 
 {% filter oneLine %}{% include "partials/jireh/circle-collage.njk" %}{% endfilter %}
 
@@ -121,7 +121,7 @@ The gap is covered by phone calls to family and by borrowing on terms nobody has
   {% phone { src: "/assets/images/projects/jh/circle-how-it-works.png", alt: "How Circles work: grow together with people you trust, what a complete Circle unlocks, then the shared risk", title: "Benefit before risk", caption: "What a complete Circle unlocks, then the shared risk, before anyone is invited." } %}
 {% endphones %}
 
-{% chapter { label: "One decision per screen", title: "One bill can be split across several sources.", id: "fast-track", toc: "Fast Track", lede: "At the counter, a payer enters the facility's payment number and the bill, then chooses where the money comes from: cashback, a 0% interest loan, M-Pesa or any mix." } %}
+{% chapter { label: "One decision per screen", title: "One bill can be split across several sources.", id: "fast-track", lede: "At the counter, a payer enters the facility's payment number and the bill, then chooses where the money comes from: cashback, a 0% interest loan, M-Pesa or any mix." } %}
 
 {% filter oneLine %}{% include "partials/jireh/split-collage.njk" %}{% endfilter %}
 
@@ -135,7 +135,7 @@ The gap is covered by phone calls to family and by borrowing on terms nobody has
   {% phone { src: "/assets/images/projects/jh/counter-result.png", alt: "Transaction result: KES 3,450 paid to Cana Hospital, split into a KES 1,600 loan and KES 1,850 from the Care Fund, with a View receipt button", step: "Step 7", title: "Proof for the cashier", caption: "A large result the payer can turn around and show." } %}
 {% endphones %}
 
-{% chapter { label: "Every shilling is visible", title: "A simplified overview of your benefits.", id: "home", toc: "Home", lede: "Users hold two kinds of money with Jireh: cashback they've earned and credit they can borrow." } %}
+{% chapter { label: "Every shilling is visible", title: "A simplified overview of your benefits.", id: "home", lede: "Users hold two kinds of money with Jireh: cashback they've earned and credit they can borrow." } %}
 
 {% annotated "The Home screen, section by section" %}
 {% region { src: "/assets/images/projects/jh/home/nav.png", alt: "The Jireh Health logo, a Need help? link and a notification bell", w: 320, x: -16, edge: "first" } %}
@@ -148,7 +148,7 @@ The gap is covered by phone calls to family and by borrowing on terms nobody has
 {% region { src: "/assets/images/projects/jh/home/pinned.png", alt: "A Pay Medical Bill button pinned above the tab bar: Pay, Circle, Explore and Profile", w: 320, x: -16, edge: "last", side: "r", note: '“Pay Medical Bill” stays pinned above the tab bar.' } %}
 {% endannotated %}
 
-{% chapter { label: "Earn every request", title: "People share an ID or a PIN once they know why.", id: "onboarding", toc: "Onboarding", lede: "Identity checks come only when they're needed. The app routes by what's missing, not a fixed order, so leaving halfway always brings you back to the right step." } %}
+{% chapter { label: "Earn every request", title: "People share an ID or a PIN once they know why.", id: "onboarding", lede: "Identity checks come only when they're needed. The app routes by what's missing, not a fixed order, so leaving halfway always brings you back to the right step." } %}
 
 {% phones "Onboarding screens" %}
   {% phone { src: "/assets/images/projects/jh/onboarding-phone.png", alt: "Enter your phone number: a Kenyan number field and a ticked checkbox agreeing to Jireh Health's Privacy Policy", step: "Clarity", caption: "Consent is a clear checkbox, not fine print." } %}
@@ -158,11 +158,11 @@ The gap is covered by phone calls to family and by borrowing on terms nobody has
   {% phone { src: "/assets/images/projects/jh/onboarding-permissions.png", alt: "Never miss an alert when you install the app: toggles for alerts, installing the app and sharing location, each with its benefit", step: "Trust your users", title: "Permissions", caption: "Each request says what it's for, and nothing is switched on until the payer chooses it." } %}
 {% endphones %}
 
-{% chapter { label: "One shared system", title: "Adapting an open-source icon system to fit our brand", id: "system", toc: "Design system", lede: "Starting from CRED's open-source NeoPop, I set a grid of my own and a foundation of base shapes, so every new icon starts from the same place." } %}
+{% chapter { label: "One shared system", title: "Adapting an open-source icon system to fit our brand", id: "system", lede: "Starting from CRED's open-source NeoPop, I set a grid of my own and a foundation of base shapes, so every new icon starts from the same place." } %}
 
 {% filter oneLine %}{% include "partials/jireh/system.njk" %}{% endfilter %}
 
-{% chapter { label: "Outcome", title: "Results", id: "results", toc: "Results" } %}
+{% chapter { label: "Outcome", title: "Results", id: "results" } %}
 
 These numbers belong to a team. I was its designer, working from the acceptance criteria that [Athman Gude](https://www.linkedin.com/in/athmangude/), our product manager, defined, through to handoff to engineering, with [Sheila Sharon](https://www.linkedin.com/in/devsheilasharon/) as the engineer and [Terach Franchi](https://www.linkedin.com/in/terachfranchi/) as CEO.
 

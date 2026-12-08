@@ -1,9 +1,10 @@
 ---
-type: Independent
-title: Data scientist
+section: education
+type: Coursework
+title: Data science coursework
+org: Zindua School
 short: Data science
 start: 2025-08
-end: present
-about: Geospatial machine learning and data analysis for conservation and energy, alongside Zindua School's data science programme.
-timeline: { lane: data }
+end: 2026-10
+about: Geospatial machine learning and data analysis for conservation and energy.
 ---

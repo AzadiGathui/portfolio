@@ -1,11 +1,10 @@
 ---
 parent: freelance
-type: Volunteer
+thumb: /assets/images/resume/thumbs/lcoy.jpg
 title: "Rebranded LCOY Kenya and produced its event graphics"
 org: LCOY Kenya
 start: 2022-10
 tags: [Adobe Illustrator, Branding, Event design]
-timeline: { lane: editorial }
 images:
   - { src: /assets/images/resume/lcoy/poster-participants-white.jpg, alt: "LCOY Kenya 2022 participant call poster in green on white" }
   - { src: /assets/images/resume/lcoy/poster-register-to-exhibit.jpg, alt: "LCOY Kenya ‘Register to Exhibit!’ poster on dark green" }

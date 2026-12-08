@@ -12,6 +12,11 @@
   <!-- Self-hosted fonts: preload the face every page renders first -->
   <link rel="preload" href="/assets/fonts/inter-latin-variable-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  {#- A page with a header of its own (the homepage) also draws its line at once: fetched early, so it
+      doesn't change shape after it is on screen #}
+  {%- if hero %}
+  <link rel="preload" href="/assets/fonts/fraunces-italic-opsz.woff2" as="font" type="font/woff2" crossorigin>
+  {%- endif %}
   <link rel="stylesheet" href="/assets/css/style.css">
 
   <title>{% if title %}{{ title }} | {% endif %}{{ site.title }}</title>
@@ -36,45 +41,42 @@
   <script src="/assets/js/snap.js" defer></script>
   <script src="/assets/js/tools.js" defer></script>
   <script src="/assets/js/protect.js" defer></script>
+  <script src="/assets/js/copy.js" defer></script>
+  <script src="/assets/js/top.js" defer></script>
   {%- for script in scripts %}
   <script src="/assets/js/{{ script }}.js" defer></script>
   {%- endfor %}
   {#- Set before first paint, so anything JS changes (the CV's timeline) starts as it will be #}
   <script>document.documentElement.classList.add("js")</script>
+  {#- The polaroids' photos develop as they arrive (style.css, "A photo develops"), once a visit, as the
+      home header arrives. Here, before any picture exists, so no arrival is missed; the class that hides
+      the photos and the listener that shows them are set together, so one can't happen without the other. #}
+  <script>
+    try {
+      if (!sessionStorage.getItem("hero-seen")) {
+        document.documentElement.classList.add("develops");
+        const arrived = (e) => { if (e.target.closest?.(".frame--polaroid")) e.target.classList.add("is-in"); };
+        document.addEventListener("load", arrived, true);
+        document.addEventListener("error", arrived, true);   // a photo that fails shows its description
+      }
+    } catch {}
+  </script>
   {#- After the page has loaded and the browser is idle: what nothing above the
-      fold needs. The tools' photos (shown only on hover) are fetched, and the
-      handwriting font for the margin notes is added. Reading order first,
-      extras after. -#}
+      fold needs. The tools' photos (shown only on hover) are fetched. Reading
+      order first, extras after. -#}
   <script>
     addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => {
       document.documentElement.classList.add("late");
       document.querySelectorAll(".tool__photo").forEach((img) => { img.loading = "eager"; });
-      document.head.append(Object.assign(document.createElement("style"), { textContent: '@font-face { font-family: "Caveat"; src: url("/assets/fonts/caveat-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }' }));
     }, { timeout: 2000 }));
   </script>
   {#- ?grid on any address: draw the baseline grid and outline anything off it (grid.js) #}
   <script>if (/[?&]grid\b/.test(location.search)) document.head.append(Object.assign(document.createElement("script"), { src: "/assets/js/grid.js" }))</script>
-  {#- Changing page (style.css, "Motion between and within pages"): which
-      way the sheet slides, by the keys' order (Home and its projects, CV,
-      Lab), and how far the old page was scrolled, so its sheet leaves from
-      where it was being read. Inline, so it's ready before the first paint. #}
-  <script>
-    (() => {
-      const rank = (url) => {
-        const path = new URL(url).pathname;
-        return path === "/" ? 0 : path.startsWith("/projects/") ? 1 : path.startsWith("/resume") ? 2 : 3;
-      };
-      addEventListener("pageswap", (e) => {
-        if (e.viewTransition) sessionStorage.setItem("sheet-scroll", String(scrollY));
-      });
-      addEventListener("pagereveal", (e) => {
-        if (!e.viewTransition) return;
-        const from = window.navigation?.activation?.from?.url;
-        if (from) e.viewTransition.types.add(rank(location.href) < rank(from) ? "back" : "forward");
-        document.documentElement.style.setProperty("--vt-from", `-${sessionStorage.getItem("sheet-scroll") || 0}px`);
-      });
-    })();
-  </script>
+  {#- Changing page (arrive.js; style.css, "Motion between and within pages"). Not deferred: it has to
+      be listening before the first picture, which the expect link holds until the whole page is parsed,
+      so that the mat's new place is known. #}
+  <link rel="expect" href="#contact" blocking="render">
+  <script src="/assets/js/arrive.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -112,6 +114,9 @@
   {#- Outside the desk: the desk is a size container, which would hold the
       bar's position: fixed to the desk instead of the screen -#}
   {%- if readingBar %}{% include "partials/reading-bar.njk" %}{% endif %}
+
+  {#- The up key (top.js), outside the desk for the same reason #}
+  <a href="#" class="to-top page-top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
 
   {#- Speculation Rules: when a visitor hovers over (or starts tapping) a link to
       another page on this site, the browser fetches that page's HTML in advance,

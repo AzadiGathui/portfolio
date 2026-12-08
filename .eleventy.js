@@ -100,6 +100,29 @@ module.exports = async function (eleventyConfig) {
     return meta.jpeg[0].url;
   });
 
+  // A photo's placeholder: its main colour, painted behind the <img> while the
+  // file is on its way, so a slow connection shows a blank print, not a hole.
+  // Read from the picture at build time, so there is no list to keep up to date.
+  // A picture with see-through parts gets none (the colour would show through).
+  //   <img src="{{ src }}" style="background-color: placeholder({{ src }})">
+  // A transform on the finished page, not a filter: reading a picture takes a
+  // moment (it is async), and an async filter inside an {% include %}, as the
+  // home header is, makes Nunjucks drop the whole include without an error.
+  const sharp = require("sharp"); // installed with eleventy-img
+  const colourOf = async (src) => {
+    const { isOpaque, dominant: { r, g, b } } = await sharp("src" + src).stats();
+    return isOpaque ? `rgb(${r}, ${g}, ${b})` : "transparent";
+  };
+  eleventyConfig.addTransform("placeholders", async function (content) {
+    const out = this.page && this.page.outputPath;
+    if (typeof out !== "string" || !out.endsWith(".html")) return content;
+    const MARK = /placeholder\((\/assets\/images\/[^)"]+)\)/g;
+    const sources = [...new Set([...content.matchAll(MARK)].map((m) => m[1]))];
+    if (!sources.length) return content;
+    const colours = new Map(await Promise.all(sources.map(async (src) => [src, await colourOf(src)])));
+    return content.replace(MARK, (mark, src) => colours.get(src));
+  });
+
   // Passthrough copies: files Eleventy should serve as-is, without processing.
   // Full-size originals in src/assets/images are NOT copied: pages only get the
   // resized files in /img/ above, so the originals never become public URLs.
@@ -128,14 +151,12 @@ module.exports = async function (eleventyConfig) {
   // Returns the current 4-digit year, used in footer copyright line
   eleventyConfig.addFilter("currentYear", () => new Date().getFullYear());
 
-  // Extracts h2 headings with id attributes from rendered HTML, used for sticky TOC
-  // A long heading can give the contents a shorter name: <h2 id="x" data-toc="Challenge">
+  // Extracts h2 headings with id attributes from rendered HTML, for the contents (beside a case study,
+  // and in the reading bar's sheet). A section is listed by the eyebrow printed above its heading,
+  // so the contents say what the page says; a heading with none is listed by its own words.
   eleventyConfig.addFilter("tocEntries", (content) => {
-    const matches = [...content.matchAll(/<h2([^>]*)\sid="([^"]+)"([^>]*)>([\s\S]*?)<\/h2>/gi)];
-    return matches.map(([, before, id, after, html]) => ({
-      id,
-      text: (`${before} ${after}`.match(/data-toc="([^"]+)"/) || [])[1] || html.replace(/<[^>]+>/g, "").trim(),
-    }));
+    const matches = [...content.matchAll(/(?:<p class="label">((?:(?!<\/p>)[\s\S])*)<\/p>\s*)?<h2[^>]*\sid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/gi)];
+    return matches.map(([, eyebrow, id, heading]) => ({ id, text: (eyebrow || heading).replace(/<[^>]+>/g, "").trim() }));
   });
 
   // ------------------------------------------------------------------
@@ -180,10 +201,10 @@ module.exports = async function (eleventyConfig) {
   // (optional), in a frame on the mat's lines. One shortcode, so every case
   // study's sections open the same way (styles: "Chapter" in style.css).
   //
-  //   {% chapter { label: "The challenge", title: "…", id: "overview", toc: "Challenge", lede: "…" } %}
+  //   {% chapter { label: "The challenge", title: "…", id: "overview", lede: "…" } %}
   //
-  // id: the heading's anchor (it then appears in the contents); toc: a
-  // shorter name for it there. Output is one line: Markdown ends raw HTML
+  // id: the heading's anchor (it then appears in the contents, under its
+  // label). Output is one line: Markdown ends raw HTML
   // at the first blank line.
   //
   // The frame is as wide as its words need, in whole squares and an even
@@ -191,10 +212,10 @@ module.exports = async function (eleventyConfig) {
   // whole squares tall): a short heading and no line under it gets a narrow
   // frame, a long one the full text column.
   // ------------------------------------------------------------------
-  eleventyConfig.addShortcode("chapter", ({ label, title = "", id, toc, lede } = {}) => {
+  eleventyConfig.addShortcode("chapter", ({ label, title = "", id, lede } = {}) => {
     const words = String(title).replace(/<[^>]+>/g, "").length + (lede ? String(lede).replace(/<[^>]+>/g, "").length : 0);
     const width = words <= 30 ? 4 : words <= 120 ? 6 : 8;
-    return `<header class="chapter" style="--cw: ${width}">${label ? `<p class="label">${label}</p>` : ""}<h2${id ? ` id="${escapeAttr(id)}"` : ""}${toc ? ` data-toc="${escapeAttr(toc)}"` : ""}>${title}</h2>${lede ? `<p class="chapter__lede">${lede}</p>` : ""}</header>`;
+    return `<header class="chapter" style="--cw: ${width}">${label ? `<p class="label">${label}</p>` : ""}<h2${id ? ` id="${escapeAttr(id)}"` : ""}>${title}</h2>${lede ? `<p class="chapter__lede">${lede}</p>` : ""}</header>`;
   });
 
   // "https://www.example.org/reports/x?y=1" → "example.org": a link's site, for a source's caption
@@ -339,6 +360,11 @@ module.exports = async function (eleventyConfig) {
     return [yrs && `${yrs} yr${yrs > 1 ? "s" : ""}`, mos && `${mos} mo${mos > 1 ? "s" : ""}`].filter(Boolean).join(" ");
   };
 
+  // Where a card sorts: the month it ended. A card dated by a year alone
+  // (`start: 2026`) counts as that year's end, so it needs no made-up month
+  const sortMonth = ({ start, end }) =>
+    !start ? 0 : !end && /^\d{4}$/.test(String(start)) ? toMonth({ y: ym(start).y, m: 12 }) : toMonth(lastMonth({ start, end }));
+
   // The cards in one section of the CV (`section: education`; experience
   // when left out), the most recent first: by when they ended, then started
   eleventyConfig.addFilter("cvCards", (entries, section = "experience") =>
@@ -346,8 +372,8 @@ module.exports = async function (eleventyConfig) {
       .filter((e) => !e.data.parent && (e.data.section || "experience") === section)
       .map((card) => ({ card, span: cardSpan(card, rowsOf(entries, card.page.fileSlug)) }))
       .sort((a, b) => {
-        const ea = a.span.start ? toMonth(lastMonth(a.span)) : 0;
-        const eb = b.span.start ? toMonth(lastMonth(b.span)) : 0;
+        const ea = sortMonth(a.span);
+        const eb = sortMonth(b.span);
         if (ea !== eb) return eb - ea;
         return byStart(a.card, b.card);
       })
@@ -361,18 +387,9 @@ module.exports = async function (eleventyConfig) {
   //   rows      what was made, newest first (then by `order`); a roll-up
   //             keeps a client's projects together. A row without dates
   //             shows the card's (not in a roll-up). A card with no row files is its own one row.
-  // Each row is one line when folded: a thumbnail (`thumb:`, or its first
-  // image), what was made (`title`), and its years.
-  // A thumbnail is one image; phone work shows its first three screens
-  // side by side (one phone is too small to read in one square)
-  const thumbOf = (d) => {
-    if (d.thumb) return { src: d.thumb, phone: !!d.thumbPhone, phones: d.thumbPhone ? [d.thumb] : null };
-    const images = d.images || [];
-    const first = images[0];
-    if (!first) return null;
-    const phones = first.phone ? images.filter((i) => i.phone).slice(0, 3).map((i) => i.src) : null;
-    return { src: first.src, phone: !!first.phone, phones };
-  };
+  // Each row is one line: one picture (`thumb:`, or else its first image),
+  // what was made (`title`), and its years.
+  const thumbOf = (d) => d.thumb || ((d.images || [])[0] || {}).src || null;
   const nameOf = (d) => d.short || d.org || d.title;
 
   eleventyConfig.addFilter("cvCard", (card, entries) => {
@@ -409,7 +426,7 @@ module.exports = async function (eleventyConfig) {
   // The parts that are there, joined: ["Editorial Designer", "", "Volunteer"] → "Editorial Designer · Volunteer"
   eleventyConfig.addFilter("cvJoin", (parts, sep = " · ") => parts.filter(Boolean).join(sep));
 
-  // Years only, for rows and the details: "2024", "2021–22", "2022–25", "2025 – present"
+  // Years only, in full: "2024", "2022–2025", "2025 – present"
   // (an open "2025–" reads as a typo, and wraps after its dash)
   eleventyConfig.addFilter("cvYears", (start, end) => {
     if (!start) return "";
@@ -417,7 +434,7 @@ module.exports = async function (eleventyConfig) {
     if (isPresent(end)) return `${a} – present`;
     const b = end ? ym(end).y : a;
     if (a === b) return String(a);
-    return `${a}–${String(b).slice(String(a).slice(0, 2) === String(b).slice(0, 2) ? 2 : 0)}`;
+    return `${a}–${b}`;
   });
 
   // The latest year alone, for a folded row: "2022–25" → "2025", "2025 – present" → "Present"
@@ -431,156 +448,13 @@ module.exports = async function (eleventyConfig) {
   eleventyConfig.addFilter("cvDates", (start, end) => {
     if (!start) return "";
     const a = ym(start);
+    if (!end && /^\d{4}$/.test(String(start))) return String(a.y); // only a year is known: say no month
     const short = ({ y, m }) => `${MONTHS[m - 1].slice(0, 3)} ’${String(y).slice(2)}`;
     if (isPresent(end)) return `${short(a)} – Present`;
     const b = end ? ym(end) : a;
     if (sameMonth(a, b)) return short(a);
     if (a.y === b.y) return `${MONTHS[a.m - 1].slice(0, 3)} – ${short(b)}`;
     return `${short(a)} – ${short(b)}`;
-  });
-
-  // The same, in words, for screen readers: "February 2022 to June 2025"
-  const spokenDates = (start, end) => {
-    const a = ym(start);
-    const long = ({ y, m }) => `${MONTHS[m - 1]} ${y}`;
-    if (isPresent(end)) return `${long(a)} to now`;
-    const b = end ? ym(end) : a;
-    if (sameMonth(a, b)) return long(a);
-    if (a.y === b.y) return `${MONTHS[a.m - 1]} to ${long(b)}`;
-    return `${long(a)} to ${long(b)}`;
-  };
-
-  // The timeline: one lane per entry in `lanes` (the resume page's front
-  // matter). Cards and rows alike join it with a `timeline:` line; a card
-  // without dates spans its rows. Bar positions are months from January of
-  // the first year (--s, --e), as style.css expects.
-  // Bars are stacked in a lane automatically: each goes on the highest row
-  // where neither it nor its label would touch the bar before it
-  // (`timeline: { row: 2 }` overrides). A bar is MAJOR (heavier) unless it
-  // is a project inside a roll-up (the freelance work).
-  eleventyConfig.addFilter("cvTimeline", (entries, lanes, firstYear) => {
-    const month = ({ y, m }) => (y - firstYear) * 12 + m;
-    const now = new Date();
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const today = month({ y: now.getFullYear(), m: now.getMonth() + 1 }) + (now.getDate() - 1) / daysInMonth;
-    const round = (n) => Math.round(n * 10) / 10;
-    const bySlug = new Map(entries.map((e) => [e.page.fileSlug, e]));
-    // a label's width in months, roughly: one small capital is ~0.85 of a month's width on a wide
-    // screen and up to ~1.3 on a tablet, so a bar on the next row is never under a label
-    const labelMonths = (label) => label.length * 1.3 + 1.5;
-
-    const years = [];
-    for (let yr = firstYear; yr <= now.getFullYear(); yr++) years.push(yr);
-    const totalMonths = years.length * 12;
-    const dates = eleventyConfig.getFilter("cvDates");
-    const yearsOf = eleventyConfig.getFilter("cvYears");
-
-    // What the preview panel under the chart shows for an entry (a card, or
-    // a project in the freelance roll-up): the same facts as its card, short
-    const preview = (e, start, end) => {
-      const d = e.data;
-      const rows = rowsOf(entries, e.page.fileSlug);
-      const ongoing = isPresent(end);
-      const thumbs = [...new Set([...rows.map((r) => r.data), d].map(thumbOf).filter(Boolean).map((t) => t.src))].slice(0, 3);
-      const link = d.link || (rows.find((r) => r.data.link) || { data: {} }).data.link;
-      return {
-        start, end, ongoing,
-        title: d.title || (d.roles && d.roles[0] && d.roles[0].title) || (rows[0] && (rows[0].data.role || rows[0].data.title)) || "",
-        org: d.org || "",
-        about: d.about || "",
-        tags: d.tags || [],
-        thumbs,
-        caseStudy: link || "",
-        dates: dates(start, end),
-        years: yearsOf(start, end),
-        duration: d.rollup || !end ? "" : duration(start, end),
-        spoken: spokenDates(start, end),
-      };
-    };
-
-    // Two lines per lane band on a phone: its name above the bars (--yp, --rp)
-    let y = 2; // row 1 is the years
-    let yPhone = 2;
-    const out = lanes.map((lane) => {
-      const items = entries
-        .filter((e) => e.data.timeline && e.data.timeline.lane === lane.key)
-        .map((e) => ({ e, ...cardSpan(e, rowsOf(entries, e.page.fileSlug)) }))
-        .filter((i) => i.start)
-        .map(({ e, start, end }) => {
-          const ongoing = isPresent(end);
-          const parent = e.data.parent && bySlug.get(e.data.parent);
-          const s = month(ym(start));
-          return {
-            id: e.page.fileSlug,
-            label: nameOf(e.data),
-            s,
-            e: ongoing ? round(today) : month(end ? ym(end) : ym(start)) + 1,
-            fixedRow: e.data.timeline.row,
-            major: !(parent && parent.data.rollup),
-            parent: e.data.parent,
-            late: totalMonths - s < 24, // its label won't fit to the right of its start on a phone
-            kind: e.data.type === "Volunteer" ? "Volunteer project" : parent && parent.data.rollup ? "Freelance project" : e.data.type || "Role",
-            ...preview(e, start, end),
-          };
-        })
-        .sort((a, b) => a.s - b.s || b.e - a.e);
-
-      // A roll-up's projects are short and scattered; labelled one by one they
-      // collide. Two or more in a lane become ONE bar ("Freelance ×11") with a
-      // tick at each project's own dates, so gaps stay gaps. The projects are
-      // listed in the preview panel.
-      let shown = items;
-      const small = items.filter((i) => !i.major);
-      if (small.length > 1) {
-        const parentCard = bySlug.get(small[0].parent);
-        const first = small.reduce((a, b) => (a.s <= b.s ? a : b));
-        const lastOne = small.reduce((a, b) => (a.e >= b.e ? a : b));
-        const last = { ...lastOne, end: lastOne.end || lastOne.start }; // a one-month project has no end
-        const group = {
-          id: `group-${lane.key}`,
-          group: true,
-          label: `Freelance ×${small.length}`,
-          s: first.s,
-          e: last.e,
-          major: false,
-          late: false,
-          open: small[0].parent,
-          kind: (parentCard && parentCard.data.type) || "Freelance",
-          title: `${small.length} projects`,
-          org: "",
-          about: (parentCard && parentCard.data.about) || "",
-          tags: [],
-          thumbs: [],
-          caseStudy: "",
-          start: first.start,
-          end: last.end,
-          dates: yearsOf(first.start, last.end),
-          years: yearsOf(first.start, last.end),
-          duration: "",
-          spoken: spokenDates(first.start, last.end),
-          members: small.map((m) => ({ ...m, back: `group-${lane.key}` })),
-        };
-        shown = [...items.filter((i) => i.major), group].sort((a, b) => a.s - b.s || b.e - a.e);
-      }
-
-      const ends = []; // per row: where its last bar or label ends
-      for (const item of shown) {
-        const reach = Math.max(item.e, item.s + labelMonths(item.label));
-        let row = item.fixedRow && !item.group ? item.fixedRow - 1 : ends.findIndex((at) => at <= item.s);
-        if (row < 0) row = ends.length;
-        ends[row] = Math.max(ends[row] || 0, reach);
-        item.row = row + 1;
-      }
-      const rows = Math.max(1, ends.length);
-      const result = { key: lane.key, name: lane.name, y, rows, yp: yPhone, rp: rows + 1, items: shown };
-      y += rows;
-      yPhone += rows + 1;
-      return result;
-    });
-
-    // The panel starts on the job you're in now
-    const current = out.flatMap((l) => l.items).find((i) => i.ongoing);
-    return { years, today: round(today), lanes: out, current: current ? current.id : "" };
   });
 
   return {

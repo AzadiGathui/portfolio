@@ -5,9 +5,9 @@
    The screen page is a dark cutting mat on a grid that snap.js sizes;
    on paper that's undone: black on white, one column, each card as
    details on the left and the story on the right, like a printed CV.
-   Images, the timeline and the site's furniture are left out; links
-   to case studies are printed as addresses. cv.js opens every
-   row before printing and closes them again after.
+   Images and the site's furniture are left out; links to case studies
+   are printed as addresses. The longer story, which the screen leaves to
+   the case studies (.print-only), is printed.
    ------------------------------------------------------------------ */
 @page { size: A4; margin: 16mm 16mm 18mm; }
 
@@ -27,22 +27,23 @@ html, body { background: #fff !important; color: #1a1a1a; font-size: 9.5pt; line
 .mat::before, .mat::after { display: none !important; }
 .mat__content .sheet, .mat__content .area { height: auto !important; min-height: 0 !important; padding: 0 !important; margin: 0; background: none !important; box-shadow: none !important; }
 
-/* Left out: furniture, decoration, images, the chart, buttons */
-.skip, .keys,.mat__tools, .foot, .gap, .tl-frame, .reel, .note,
-.entry__toggle, .icon-link svg, [data-print] { display: none !important; }
+/* Left out: furniture, decoration, images, buttons */
+.skip, .keys, .mat__tools, .page-top, .foot, .gap,
+.icon-link svg, [data-print] { display: none !important; }
+.print-only { display: block !important; }
 
 /* The intro: name, role, contact, as a letterhead */
 h1 { font-size: 22pt; line-height: 1.1; margin: 1mm 0 2mm; }
 .cv__tagline { display: block !important; max-width: none; margin: 0; color: var(--text-2); }
-.cv__ask { display: none !important; }
+.cv__ask, .cv__tagline.screen-only { display: none !important; }
 .contact { display: flex !important; flex-wrap: wrap; gap: 0 6mm; margin: 3mm 0 0 !important; padding: 0; list-style: none; }
 .contact a { color: #1a1a1a; text-decoration: none; min-height: 0 !important; width: auto !important; border: 0 !important; }
 .contact .icon-link::after { content: attr(href); }
 /* the email prints as its address, not "mailto:" */
 .contact .icon-link[href^="mailto:"]::after { content: none; }
 .contact .contact__address { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; overflow: visible !important; }
-.cv-section__all { display: none !important; }
-.cv-section { display: block !important; }
+.cv-section, .cv-list { display: block !important; }
+.entry__rows { padding: 0 !important; }
 /* No scroll animations on paper */
 .mat__content > * { animation: none !important; opacity: 1 !important; translate: none !important; }
 
@@ -54,19 +55,16 @@ h1 { font-size: 22pt; line-height: 1.1; margin: 1mm 0 2mm; }
   padding: 4mm 0 !important;
   border-top: 0.5pt solid var(--rule);
 }
-.sheet.entry > .entry__meta { position: static !important; grid-column: 1; }
-.sheet.entry > .entry__body { display: block !important; grid-column: 2; }
+.sheet.entry > .entry__meta { position: static !important; grid-column: 1; grid-row: 1; align-content: start !important; }
+.sheet.entry > .entry__body { display: block !important; grid-column: 2; grid-row: 1; }   /* beside, even though a sheet of paper is "narrow" to style.css */
 
-/* Rows: each line (what was made · years), then its role and text; no thumbnails */
-.entry__row { border: 0 !important; margin-top: 2.5mm; break-inside: avoid; }
-.entry__row:first-child { margin-top: 0; }
-.entry__row > summary { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; gap: 0 3mm; min-height: 0 !important; padding: 0 !important; background: none !important; }
-.row__thumb, .row__chevron { display: none !important; }
-.row__title, .row__date { grid-column: auto !important; grid-row: auto !important; }
+/* Rows: each line (what was made · year), then its text; no pictures */
+.entry__item { margin-top: 2.5mm; break-inside: avoid; }
+.entry__item:first-child { margin-top: 0; }
+.entry__row { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; grid-template-rows: auto !important; gap: 0 3mm; min-height: 0 !important; padding: 0 !important; text-decoration: none; }
+.row__thumb, .row__go { display: none !important; }
+.row__title, .row__date { grid-column: auto !important; grid-row: auto !important; align-self: baseline !important; }
 .row__title { font-size: 10pt; font-weight: 600; display: block !important; -webkit-line-clamp: none !important; overflow: visible !important; }
-.row__body { padding: 0.5mm 0 0 !important; }
-.entry .row__body .tools { display: none !important; }   /* kept short: the card's say it */
-.entry__row::details-content { block-size: auto !important; opacity: 1 !important; }
 
 /* Type: small labels, a clear title per card */
 .label, .tag { font-size: 7pt; letter-spacing: 0.06em; color: var(--text-2); }
@@ -78,30 +76,20 @@ h1 { font-size: 22pt; line-height: 1.1; margin: 1mm 0 2mm; }
 h2 { font-size: 14pt; margin: 6mm 0 2mm !important; }
 a { color: #1a1a1a; }
 .entry__text p, .entry__text li { text-wrap: pretty; }
-.entry__text { padding-right: 0 !important; }
 
-/* Everything shows on paper */
-.entry .entry__roles { display: block !important; }
-.entry .entry__body, .entry .entry__about { display: block !important; -webkit-line-clamp: none !important; overflow: visible !important; }
-.entry .tools { display: block !important; }
-
-/* "See the full project" prints as the address */
-.entry__go { position: static !important; display: block; margin-top: 1mm; font-size: 8pt; color: var(--text-2); text-decoration: none; }
-.entry__go .entry__arrow { display: none !important; }
-.row__text .entry__go { width: auto !important; height: auto !important; display: block !important; }
-.entry__go { min-height: 0 !important; font: 400 8pt/1.4 var(--f-body) !important; letter-spacing: 0 !important; text-transform: none !important; }
-.entry__go::after { content: ": azadi.design" attr(href); }   /* "Read the case study: azadi.design/projects/…" (attr() reads the link's own href) */
+/* "Case study" prints with its address: "Case study: azadi.design/projects/…" (attr() reads the link's own href) */
+.entry__go { display: block; margin-top: 1mm; font-size: 8pt; color: var(--text-2); text-decoration: none; }
+.entry__go::after { content: ": azadi.design" attr(href); }
 
 /* The screen's grid fitting is undone: blocks rounded up to whole squares
-   (min-heights set by snap.js), and the paddings that kept text off the
-   squares' buttons */
-[data-cells] { min-height: 0 !important; }
+   (min-heights set by snap.js) and their insets */
 .entry__meta { padding: 0 !important; }
 .row__text { padding: 0.5mm 0 0 !important; }
-.tl-head, .tl-figure { display: none !important; }
+.cv-intro__text { padding: 0 !important; }
 .cv-intro .contact { gap: 0 6mm !important; }
 .cv-intro .contact li:not([data-print]) { display: block !important; }
 
 /* Keep things whole across pages */
 .entry__meta, .entry__text li { break-inside: avoid; }
+.entry__text :is(p, li) { color: #1a1a1a; }
 h1, h2, h3 { break-after: avoid; }
