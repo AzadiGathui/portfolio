@@ -79,11 +79,11 @@ permalink: /projects/leja-business-app/
 
 <div class="article-body">
 
-{% chapter { label: "The challenge", title: "Leja’s onboarding does not survive interruptions.", id: "overview", toc: "Challenge", lede: "Onboarding at the last mile needs to survive interruptions and dropping network over multi-step inputs." } %}
+{% chapter { label: "The challenge", title: "Leja’s onboarding does not survive interruptions.", id: "overview", lede: "Onboarding at the last mile needs to survive interruptions and dropping network over multi-step inputs." } %}
 
 {% filter oneLine %}{% include "partials/study/research.njk" %}{% endfilter %}
 
-{% chapter { label: "The experiment", title: "HMW redefine product success to include women’s success?", id: "experiment", toc: "Experiment", lede: "The accelerator used the <a href='https://medium.com/last-mile-money/introducing-the-gender-evaluation-framework-a-rubric-to-understand-venture-intent-capability-and-d49fe537b821'>Gender Evaluation Framework</a> from IDEO Last Mile Money and Mansi Gupta of Unconform." } %}
+{% chapter { label: "The experiment", title: "HMW redefine product success to include women’s success?", id: "experiment", lede: "The accelerator used the <a href='https://medium.com/last-mile-money/introducing-the-gender-evaluation-framework-a-rubric-to-understand-venture-intent-capability-and-d49fe537b821'>Gender Evaluation Framework</a> from IDEO Last Mile Money and Mansi Gupta of Unconform." } %}
 
 <div class="panel">
 <div class="pj-row pj-row--4 pj-row--rules">
@@ -94,7 +94,7 @@ permalink: /projects/leja-business-app/
 </div>
 </div>
 
-{% chapter { label: "Week 1", title: "Matching best practices from other LMM projects.", id: "week-1", toc: "Week 1", lede: "IDEO LMM created the Financial Confidence Playbook as a design guide to make products more usable, intuitive and valuable to low-income people." } %}
+{% chapter { label: "Week 1", title: "Matching best practices from other LMM projects.", id: "week-1", lede: "IDEO LMM created the Financial Confidence Playbook as a design guide to make products more usable, intuitive and valuable to low-income people." } %}
 
 {% phones "Playbook principles" %}
   {% phone { caption: "Allow users to explore before using." } %}
@@ -103,13 +103,13 @@ permalink: /projects/leja-business-app/
   {% phone { caption: "Visualise analog financial artifacts to help users feel more confident about digital money." } %}
 {% endphones %}
 
-{% chapter { label: "Week 2", title: "Does a conversation beat a form?", id: "week-2", toc: "Week 2", lede: "The answers were mixed. Some people preferred a plain form for its simplicity; others valued the examples a conversation can carry." } %}
+{% chapter { label: "Week 2", title: "Does a conversation beat a form?", id: "week-2", lede: "The answers were mixed. Some people preferred a plain form for its simplicity; others valued the examples a conversation can carry." } %}
 
 <div class="spread-grid">
   <img style="--at: 1 / 13" sizes="(max-width: 768px) 100vw, 888px" src="/assets/images/projects/lji/week2-methods.png" alt="A scatter of small white note cards, then sorted into two stacks; four printed phone screens, A to D, on paper with handwritten notes; and a WhatsApp chat in which a bot asks for a phone number, then a first, second and last name">
 </div>
 
-{% chapter { label: "Week 3", title: "Offering choice, clarity and options for support.", id: "week-3", toc: "Week 3", lede: "Most participants chose self-service, but help still mattered. People wanted to switch paths if self-service stalled, and asked how long an agent would take to arrive." } %}
+{% chapter { label: "Week 3", title: "Offering choice, clarity and options for support.", id: "week-3", lede: "Most participants chose self-service, but help still mattered. People wanted to switch paths if self-service stalled, and asked how long an agent would take to arrive." } %}
 
 {% phones "Support screens" %}
   {% phone { src: "/assets/images/projects/lji/week3-get-to-know-you.png", alt: "Help us get to know you: four choices, Create account yourself, Set up your account over call (selected), A Leja agent is with you now and Ask a Leja agent to come to you, then What does this mean? and Request to be called and Call now buttons" } %}
@@ -117,7 +117,7 @@ permalink: /projects/leja-business-app/
   {% phone { src: "/assets/images/projects/lji/week3-loan-video.png", alt: "Taking a loan: a green video panel with a play button, then What does this mean? says it is a 3 minute video and a representative can answer questions, with Back and Confirm buttons" } %}
 {% endphones %}
 
-{% chapter { label: "Week 4", title: "Does a local, recognisable guide...?", id: "week-4", toc: "Week 4", lede: "Recognising a character isn't evidence that her guidance works." } %}
+{% chapter { label: "Week 4", title: "Does a local, recognisable guide...?", id: "week-4", lede: "Recognising a character isn't evidence that her guidance works." } %}
 
 {% phones "Guide screens" %}
   {% phone %}
@@ -125,7 +125,7 @@ permalink: /projects/leja-business-app/
   {% phone %}
 {% endphones %}
 
-{% chapter { label: "Week 5", title: "How much text is too much text?", id: "week-5", toc: "Week 5", lede: "A language review turned the feedback into simpler instructions and clearer checkpoints." } %}
+{% chapter { label: "Week 5", title: "How much text is too much text?", id: "week-5", lede: "A language review turned the feedback into simpler instructions and clearer checkpoints." } %}
 
 {% phones "Language review screens" %}
   {% phone %}
@@ -133,7 +133,7 @@ permalink: /projects/leja-business-app/
   {% phone %}
 {% endphones %}
 
-{% chapter { label: "Week 6", title: "Creating a deterministic design pattern.", id: "week-6", toc: "Week 6", lede: "This wasn't AI; every prompt, branch, validation message and next step is authored in advance." } %}
+{% chapter { label: "Week 6", title: "Creating a deterministic design pattern.", id: "week-6", lede: "This wasn't AI; every prompt, branch, validation message and next step is authored in advance." } %}
 
 <div class="spread-grid">
   <img style="--at: 1 / 13" sizes="(max-width: 768px) 100vw, 888px" src="/assets/images/projects/lji/week6-components.png" alt="Interface pieces from the prototype: a Set up in 3 easy steps card with a step bar and an Update my profile button; a Details submitted badge with a hand sign; a data privacy card with an Account deletion link; Under maintenance, Online and Offline status pills; How to get a loan, save money and buy shares tiles; an app bar with tabs; chips; a snackbar; a text field; Light, Dark and Auto segmented buttons; and a restaurant card">

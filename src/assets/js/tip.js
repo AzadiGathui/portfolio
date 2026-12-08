@@ -5,6 +5,8 @@
 //   data-tip="hover"  a team member (layouts/project.njk). CSS opens it on hover
 //                     and on keyboard focus. Touch has no hover, so there the
 //                     first tap shows it and the second follows the link.
+//                     Where CSS keeps the card on show (it sets --tip-shown: 1
+//                     on .tip, as More work does on a phone) one tap follows it.
 //   data-tip="click"  a pin on an annotated screen (pins.js). Its button,
 //                     [data-tip-trigger], opens and closes the card, and this
 //                     script places it: beside the button, kept on screen.
@@ -79,6 +81,8 @@
     }
     const face = e.target.closest('[data-tip="hover"]');
     if (!face || pointer !== "touch" || face.classList.contains(OPEN)) return;
+    const card = face.querySelector(".tip");
+    if (card && getComputedStyle(card).getPropertyValue("--tip-shown").trim() === "1") return;
     e.preventDefault();   // first tap: show the name, don't leave the page
     closeOthers(face);
     set(face, true);

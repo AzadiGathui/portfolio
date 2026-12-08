@@ -1,5 +1,6 @@
 ---
 parent: jireh
+thumb: /assets/images/resume/thumbs/jireh-app.jpg
 title: "Research and UI/UX design for a healthcare-financing web app"
 link: /projects/jireh-health/
 note: out in the world!

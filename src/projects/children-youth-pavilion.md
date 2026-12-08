@@ -4,6 +4,7 @@ tagline: Post-event report for COP27
 client: Children's Investment Fund Foundation (CIFF)
 industry: Youth & Climate
 role: Editorial Designer
+cardLabel: Designer
 deliverables: "Post-event report"
 order: 8
 coverImage: /assets/images/projects/cyp/cover-header.jpg
@@ -12,6 +13,7 @@ thumbnail: /assets/images/projects/cyp/mockup.png
 thumbnailKind: book   # phone | print | book: how the artefact is laid on the homepage card and case-study cover
 ogImage: /assets/images/projects/cyp/mockup.png
 description: Report design for the Children & Youth Pavilion at COP27 in Sharm el-Sheikh, built on the pavilion's existing brand and typeset on a precise InDesign grid.
+gallery: true   # pictures in mat frames, sections a square apart (style.css, "Publication pages")
 permalink: /projects/children-youth-pavilion/
 sidebar: false   # no contents list: the story runs the full width, its text under a framed heading (as in the Jireh study)
 ---
@@ -49,12 +51,12 @@ I harmonised the colours into a logical scheme, grouped by thematic area and con
   <img sizes="(max-width: 768px) 100vw, 896px" src="/assets/images/projects/cyp/process-indesign.jpg" alt="The report open in Adobe InDesign, showing the Conclusion and Next Steps spread with the page thumbnails and paragraph styles panels">
 </div>
 
-<div class="spread-grid">
-  <img style="--at: 3 / 9" sizes="(max-width: 768px) 100vw, 440px" src="/assets/images/projects/cyp/spread-14-conclusion-appendices.jpg" alt="Conclusion and next steps, four numbered points on pale blue panels, opposite the Appendices opener">
-  <img class="is-end" style="--at: 9 / 11" sizes="(max-width: 768px) 100vw, 136px" src="/assets/images/projects/cyp/spread-16-back-cover.jpg" alt="Back cover: young people gathered in front of the Children & Youth sign">
-  <img style="--at: 3 / 5" sizes="(max-width: 768px) 100vw, 136px" src="/assets/images/projects/cyp/spread-13-photo-spread.jpg" alt="Photo spread of performances and discussions at the pavilion, with captions">
-  <img style="--at: 5 / 11" sizes="(max-width: 768px) 100vw, 440px" src="/assets/images/projects/cyp/spread-12-demands-sustainable-cities.jpg" alt="Demands, resources and recommendations, opposite the Sustainable Cities and Urban Spaces thematic summary">
-  <img style="--at: 11 / 13" sizes="(max-width: 768px) 100vw, 136px" src="/assets/images/projects/cyp/spread-15-participating-organisations.jpg" alt="Appendix listing the participating organisations in columns">
+<div class="spread-grid spread-grid--even">
+  <img style="--at: 1 / 9" sizes="(max-width: 768px) 100vw, 576px" src="/assets/images/projects/cyp/spread-14-conclusion-appendices.jpg" alt="Conclusion and next steps, four numbered points on pale blue panels, opposite the Appendices opener">
+  <img style="--at: 9 / 13" sizes="(max-width: 768px) 100vw, 288px" src="/assets/images/projects/cyp/spread-16-back-cover.jpg" alt="Back cover: young people gathered in front of the Children & Youth sign">
+  <img style="--at: 1 / 5" sizes="(max-width: 768px) 100vw, 288px" src="/assets/images/projects/cyp/spread-13-photo-spread.jpg" alt="Photo spread of performances and discussions at the pavilion, with captions">
+  <img style="--at: 5 / 9" sizes="(max-width: 768px) 100vw, 288px" src="/assets/images/projects/cyp/spread-12-demands-sustainable-cities.jpg" alt="Demands, resources and recommendations, opposite the Sustainable Cities and Urban Spaces thematic summary">
+  <img style="--at: 9 / 13" sizes="(max-width: 768px) 100vw, 288px" src="/assets/images/projects/cyp/spread-15-participating-organisations.jpg" alt="Appendix listing the participating organisations in columns">
 </div>
 
 <div class="spread-grid">

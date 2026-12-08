@@ -4,6 +4,7 @@ tagline: Consolidated research publication
 client: SID (Society for International Development)
 industry: Energy
 role: Editorial Designer
+cardLabel: Designer
 deliverables: Research publication
 order: 9
 coverImage: /assets/images/projects/efw/cover-header.jpg
@@ -12,6 +13,7 @@ thumbnail: /assets/images/projects/efw/EFW hero mockup.png
 thumbnailKind: book   # phone | print | book: how the artefact is laid on the homepage card and case-study cover
 ogImage: /assets/images/projects/efw/EFW hero mockup.png
 description: A compilation of more than 280 pages of collaborative research into contemporary Kenyan energy concerns, designed for SID Kenya.
+gallery: true   # pictures in mat frames, sections a square apart (style.css, "Publication pages")
 permalink: /projects/kenya-energy-atlas/
 ---
 

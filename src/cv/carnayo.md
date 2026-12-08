@@ -1,12 +1,12 @@
 ---
 parent: freelance
+thumb: /assets/images/resume/thumbs/carnayo.jpg
 title: "UI/UX design for CarNayo’s driver and passenger apps"
 org: CarNayo
 start: 2024-06
 order: 1
 about: Congolese ride-hailing app.
 tags: [Figma, iOS, Android, Design systems, User flow mapping]
-timeline: { lane: product }
 images:
   - { src: /assets/images/resume/carnayo/carnayo-phone-1.png, phone: true, alt: "CarNayo passenger app: choosing a ride type on the map" }
   - { src: /assets/images/resume/carnayo/carnayo-phone-2.png, phone: true, alt: "CarNayo driver application: photos of the vehicle" }

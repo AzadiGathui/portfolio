@@ -5,30 +5,24 @@ title: Resume
 eleventyComputed:
   description: "Resume of Azadi Gathui, {{ site.role | lower | safe }}, with experience across fintech, healthcare, climate, and conservation."
 permalink: /resume/
-scripts: [reels, cv]
-# The timeline's lanes, top to bottom. An entry joins one with
-# `timeline: { lane: … }` in its file in src/cv/.
-timelineFrom: 2020
-lanes:
-  - { key: data, name: "Data & ML" }
-  - { key: product, name: Product }
-  - { key: editorial, name: "Brand & editorial" }
+scripts: [cv]
 ---
 {#- Everything below the intro is built from the files in src/cv/ (one per
     entry; see src/cv/README.md). Edit those, not this page. -#}
 {%- import "partials/cv-entry.njk" as cv -%}
-{%- set tl = collections.cv | cvTimeline(lanes, timelineFrom) -%}
 {#- On paper ("Save as PDF"): a plain, light CV. Only applies when printing -#}
 <link rel="stylesheet" href="/assets/css/cv-print.css" media="print">
 
-{#- The intro: its text rounded up to whole squares, then the contact row
-    on the squares below it (each button one or more squares) -#}
+{#- The intro: one frame, whole squares tall, holding the text and the
+    contact row -#}
 <section class="sheet area cv-intro" data-snap>
-  <div class="cv-intro__text" data-cells>
+  <div class="cv-intro__text">
     <span class="label">{{ site.role }}</span>
     <h1>Azadi Gathui</h1>
-    <p class="cv__tagline">If it challenges assumptions, connects disciplines, or helps real humans live better, I'm probably already thinking about it.</p>
-    <p class="cv__ask">Let’s create meaningful impact together.</p>
+    <p class="cv__tagline screen-only">Product designer and researcher, now trained in data science. Having shipped health and finance products in Kenya, I want to use all three for social good.</p>
+    <p class="cv__ask">Design, research and data science for social good.</p>
+    {#- the printed CV keeps its earlier line for now -#}
+    <p class="cv__tagline print-only">If it challenges assumptions, connects disciplines, or helps real humans live better, I'm probably already thinking about it.</p>
   </div>
   <ul class="icon-links contact" aria-label="Contact">
     <li><a class="icon-link" href="mailto:{{ site.email }}"><span class="visually-hidden">Email </span><span class="contact__address visually-hidden">{{ site.email }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></a></li>
@@ -39,57 +33,27 @@ lanes:
 
 <div class="gap" style="--rows: 1" aria-hidden="true"></div>
 
-<!-- The one figure: the timeline. A title and key above it, so it reads
-     at once; the chart in a frame of whole squares, each bar a link to its
-     card below; the caption below, outside the frame -->
-<div class="sheet area cv-section tl-head" style="--h: 1">
-  <h2 id="timeline-title">Career timeline</h2>
-  <p class="tl-key" aria-hidden="true"><span class="tl-key__bar tl-key__bar--major"></span>Roles<span class="tl-key__bar tl-key__bar--minor"></span>Freelance projects</p>
-</div>
-<figure class="sheet area tl-figure" id="timeline" aria-labelledby="timeline-title" data-snap>
-  <div class="frame tl-frame" data-snap>
-  <div class="tl-scroll" tabindex="0" role="region" aria-label="Timeline of roles and projects">
-    <div class="tl" style="--years: {{ tl.years | length }}">
-      {#- Heavier bars are roles; a freelance lane is one thin bar with a tick per project. cv.js draws them in, oldest first -#}
-      {%- for year in tl.years %}
-      <span class="tl__year" style="grid-column: {{ loop.index + 1 }}">{{ year }}</span>
-      {%- endfor %}
-      {% for lane in tl.lanes %}
-      <p class="tl__name" data-lane="{{ lane.key }}" style="--y: {{ lane.y }}; --rows: {{ lane.rows }}; --yp: {{ lane.yp }}">{{ lane.name }}</p>
-      <ol class="tl__track" data-lane="{{ lane.key }}" style="--y: {{ lane.y }}; --rows: {{ lane.rows }}; --yp: {{ lane.yp }}; --rp: {{ lane.rp }}">
-        {%- for item in lane.items %}
-        <li class="{{ 'is-major' if item.major else 'is-minor' }}{% if item.group %} is-group{% endif %}{% if item.ongoing %} is-ongoing{% endif %}{% if item.late %} is-late{% endif %}" data-id="{{ item.id }}" style="--s: {{ item.s }}; --e: {{ item.e }}; --r: {{ item.row }}"><a href="#{{ item.open or item.id }}">{{ item.label }}</a><span class="visually-hidden">, {{ item.title + ", " if item.group }}{{ item.spoken }}</span>
-          {%- if item.group %}{% for m in item.members %}<span class="tl__tick" data-id="{{ m.id }}" aria-hidden="true" style="--ts: {{ m.s }}; --te: {{ m.e }}"></span>{% endfor %}{% endif -%}
-        </li>
-        {%- endfor %}
-      </ol>
-      {%- endfor %}
-
-      <div class="tl__today" style="--s: {{ tl.today }}" aria-hidden="true"><span>Today</span></div>
-    </div>
-  </div>
-  </div>
-  <figcaption class="tl-caption"><span class="label">Fig. 1</span>Roles (heavy) and freelance work (light) since {{ timelineFrom }}. Point at a lane name to focus on it; a bar goes to its entry below.</figcaption>
-</figure>
-
-<div class="gap" style="--rows: 1" aria-hidden="true"></div>
-
-<!-- ============ Experience, most recent first ============ -->
 <div class="sheet area cv-section" style="--h: 1">
   <h2 id="experience">Experience</h2>
-  {#- cv.js opens or closes every row; hidden without JS (rows are then plain <details>) -#}
-  <button class="btn cv-section__all" type="button" data-expand-all aria-pressed="false">Expand all</button>
 </div>
+<div class="sheet area cv-list" data-snap>
 {% for e in collections.cv | cvCards("experience") %}
 {{ cv.card(e, collections.cv) }}
 {% endfor %}
+</div>
 
+{#- Only when there is something to list (an entry with `section: education`) -#}
+{%- set education = collections.cv | cvCards("education") %}
+{% if education.length %}
 <div class="gap" style="--rows: 1" aria-hidden="true"></div>
 
 <!-- ============ Education ============ -->
 <div class="sheet area cv-section" style="--h: 1">
   <h2 id="education">Education</h2>
 </div>
-{% for e in collections.cv | cvCards("education") %}
+<div class="sheet area cv-list" data-snap>
+{% for e in education %}
 {{ cv.card(e, collections.cv) }}
 {% endfor %}
+</div>
+{% endif %}

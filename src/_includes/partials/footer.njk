@@ -1,9 +1,20 @@
-{#- The closing contact block on every page: the ask, the email large, then
-    LinkedIn and GitHub (styles: "Footer" in style.css). The Contact key
-    jumps here (#contact). -#}
-<footer class="sheet foot" id="contact" data-snap>
+{#- The closing contact block on every page, in a mat frame three squares tall, one thing to a
+    square: the ask; the email; LinkedIn, GitHub and the copyright (styles: "Footer" in
+    style.css). The "Say hi!" key jumps here (#contact). -#}
+<footer class="sheet foot" id="contact">
   <p class="foot__ask">Let’s create meaningful, systemic impact together.</p>
-  <a class="foot__mail" href="mailto:{{ site.email }}">{{ site.email }}</a>
+  {#- <wbr>: where the address may break when the line is too narrow for it (a phone), so never mid-word #}
+  <div class="foot__contact">
+    <a class="foot__mail" href="mailto:{{ site.email }}">{{ site.email | replace("@", "@<wbr>") | safe }}</a>
+    {#- For anyone whose mailto: link opens nothing (copy.js) #}
+    <span class="copy" hidden>
+      <button type="button" class="icon-link copy__btn" data-copy="{{ site.email }}" data-copy-select=".foot__mail" aria-label="Copy email address" title="Copy email address">
+        <svg class="copy__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+        <svg class="copy__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>
+      </button>
+      <span class="copy__note" role="status"></span>
+    </span>
+  </div>
   <div class="foot__base">
     <ul class="icon-links">
       {%- include "partials/social-links.njk" %}

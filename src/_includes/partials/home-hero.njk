@@ -4,18 +4,28 @@
     their captions written on. It is as wide as the mat and centred, so it
     lines up with the keys above and the mat below. Nothing here sits on the
     grid: the grid starts with the mat. -#}
+{#- The entrance (style.css, "The home header arrives") plays once a visit: coming back from a project, the
+    header is simply there. Inline and above the header, so the class is set before it is first drawn. -#}
+<script>
+  try {
+    if (!sessionStorage.getItem("hero-seen")) {
+      document.documentElement.classList.add("hero-arrives");
+      sessionStorage.setItem("hero-seen", "1");
+    }
+  } catch {}
+</script>
 <header class="home-hero">
   {#- Two copies of the line on one spot: the outline behind (hidden from screen readers), the fill in front. One element can't do it:
       paint-order works glyph by glyph, so the second line's outline would be drawn over the first line's fill (style.css, ".home-hero__line"). -#}
   <h1 class="home-hero__line"><span class="home-hero__ink" aria-hidden="true">Researcher,<br>Analyst &amp; Designer</span><span>Researcher,<br>Analyst &amp; Designer</span></h1>
   <p class="home-hero__sub">If it challenges assumptions,<br>connects disciplines &amp; helps humans live better,<br>I'm probably already thinking about it :)</p>
-  <div class="home-hero__photos">
+  <div class="home-hero__photos" data-carousel="Photos">
     {%- for photo in [
       { src: "/assets/images/home/polaroid-focus-group.jpg", alt: "People sitting on benches under trees in a focus group discussion", caption: "Focus group discussions at a partner hospital." },
       { src: "/assets/images/home/polaroid-ideo-launch.jpg", alt: "A room of people standing around a table beside a screen at an event", caption: "At the IDEO launch of the Financial Confidence Playbook." },
       { src: "/assets/images/home/polaroid-crown-paints.jpg", alt: "A woman in a denim jacket holding a green swatch book in front of a wall of paint colour cards", caption: "At Crown Paints trying to match the green in my hands." }
     ] %}
-    <figure class="frame frame--polaroid"><img src="{{ photo.src }}" alt="{{ photo.alt }}" sizes="(max-width: 720px) 40vw, 210px" loading="eager"><figcaption>{{ photo.caption }}</figcaption></figure>
+    <figure class="frame frame--polaroid"><img src="{{ photo.src }}" alt="{{ photo.alt }}" sizes="(max-width: 720px) 40vw, 210px" loading="eager"{% if loop.first %} fetchpriority="high"{% endif %}><figcaption><span>{{ photo.caption }}</span></figcaption></figure>
     {%- endfor %}
   </div>
 </header>

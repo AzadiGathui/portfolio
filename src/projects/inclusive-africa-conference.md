@@ -4,6 +4,7 @@ tagline: Accessibility conference booklet
 client: InABLE
 industry: Accessibility
 role: Editorial Designer
+cardLabel: Designer
 deliverables: 36-page conference booklet
 order: 7
 coverImage: /assets/images/projects/iac/cover-header.jpg
@@ -12,6 +13,7 @@ thumbnail: /assets/images/projects/iac/IAC hero mockup.png
 thumbnailKind: book   # phone | print | book: how the artefact is laid on the homepage card and case-study cover
 ogImage: /assets/images/projects/iac/IAC hero mockup.png
 description: "Conference booklet design for the 2024 edition of the Inclusive Africa Conference: a 36-page accessible publication for InABLE."
+gallery: true   # pictures in mat frames, sections a square apart (style.css, "Publication pages")
 permalink: /projects/inclusive-africa-conference/
 ---
 

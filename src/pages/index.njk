@@ -4,7 +4,7 @@ eleventyComputed:
   description: "Azadi Gathui, {{ site.role | lower | safe }}. Portfolio of UX, data science, editorial and data visualisation work."
 permalink: /
 hero: partials/home-hero.njk
-scripts: [tip]
+scripts: [tip, carousel]
 tools:
   - { img: correction-tape, edge: r, at: "--c: 14; --r: 31; --rot: -2deg" }
   - { img: earplugs, edge: l, at: "--c: 1; --r: 9; --rot: -2deg" }
@@ -40,7 +40,8 @@ tools:
   {%- for project in collections.projects.slice(0, places.length) %}
   {%- set at = places[loop.index0] %}
   <a class="card card--{{ at[2] }}" href="{{ project.url }}" style="--x: {{ at[0] }}; --w: {{ at[1] }}">
-    <div class="frame frame--plain"><img src="{{ project.data.cardImage or project.data.coverImage }}" alt="" sizes="(max-width: 720px) 112px, 640px"{% if project.data.cardPosition or project.data.coverPosition %} style="object-position: {{ project.data.cardPosition or project.data.coverPosition }}"{% endif %}></div>
+    {%- set cover = project.data.cardImage or project.data.coverImage %}
+    <div class="frame frame--plain"><img src="{{ cover }}" alt="" sizes="(max-width: 720px) 112px, 640px" style="background-color: placeholder({{ cover }}){% if project.data.cardPosition or project.data.coverPosition %}; object-position: {{ project.data.cardPosition or project.data.coverPosition }}{% endif %}"></div>
     {%- if project.data.thumbnail %}
     {%- if project.data.thumbnailKind == 'phone' and project.data.mockupImage %}
     <span class="card__art card__art--phone"{% if project.data.cardArtLift %} style="--lift: {{ project.data.cardArtLift }}"{% endif %}><span class="phone-frame"><img src="{{ project.data.mockupImage }}" alt="" sizes="(max-width: 720px) 45vw, 260px"></span></span>
@@ -52,14 +53,6 @@ tools:
   </a>
   {%- endfor %}
 </div>
-<script>
-  // No hover on a touch screen: a cover takes its colour while its
-  // card is in the middle of the screen instead (.is-lit in style.css)
-  if (matchMedia("(hover: none)").matches && "IntersectionObserver" in window) {
-    const lit = new IntersectionObserver((seen) => seen.forEach((e) => e.target.classList.toggle("is-lit", e.isIntersecting)), { rootMargin: "-35% 0px -35% 0px" });
-    document.currentScript.previousElementSibling.querySelectorAll(".card").forEach((card) => lit.observe(card));
-  }
-</script>
 
 <div class="gap" aria-hidden="true"></div>
 
@@ -67,26 +60,37 @@ tools:
 
 <div class="gap" style="--rows: 1" aria-hidden="true"></div>
 
-<!-- More work: the rest, as the mockups themselves lying on the mat. Pointing at one (or focusing it, or a
-     first tap) opens a card beside it with what the project was, the way a team member's face opens
-     their name (tip.js); the card is part of the link, so clicking it goes to the project. Places are
-     --x column, --y row, in cells: three across, then three more under them. On a phone, two across.
-     A project past the sixth has no place and falls back to [1, 1], so add one here (and rows to --h) when adding it. -->
-{%- set spots = [[1, 1], [5, 1], [9, 1], [1, 4], [5, 4], [9, 4]] %}
-<nav class="sheet area wall" style="--h: 6" aria-label="More work" data-snap>
+<!-- More work: the rest, each mockup in a frame on the mat's squares, as on the Lab: all one height, each as
+     wide as its own shape needs, a square apart. Grey until pointed at.
+     Pointing at one (or focusing it, or a first tap) takes its colour and opens a card with the same tag
+     as Selected projects and the title (tip.js); the card is part of the link, so clicking it goes to the
+     project. On a phone the card's words are always on show beside the frame, so one tap opens the project.
+     No data-snap: its height is set in style.css, and the cards would be counted.
+     A place is, in squares: [column, row, width, width on a phone, row on a phone]. Frames are 3 tall (2 on
+     a phone, one to a row, left and right by turns, at most 3 wide so the words have the rest). A width suits the picture in that place: about its
+     shape (width / height) x 2.6, plus a bit. So reordering or adding projects means changing these, and
+     the .wall height in style.css. -->
+{%- set spots = [[1, 1, 6, 3, 1], [8, 1, 5, 3, 3], [2, 5, 4, 3, 5], [7, 5, 4, 3, 7], [3, 9, 5, 3, 9], [9, 9, 3, 2, 11]] %}
+<nav class="sheet area wall" aria-label="More work">
   {%- for project in collections.projects.slice(places.length) %}
-  {%- set at = spots[loop.index0] or [1, 1] %}
-  <a class="wall__item" data-tip="hover" href="{{ project.url }}" style="--x: {{ at[0] }}; --y: {{ at[1] }}; --w: 4; --h: 3">
-    <img src="{{ project.data.thumbnail or project.data.coverImage }}" alt="{{ project.data.title }}" sizes="(max-width: 720px) 45vw, 280px">
+  {%- set at = spots[loop.index0] or [1, 1, 4, 4, 1] %}
+  <a class="wall__item" data-tip="hover" href="{{ project.url }}" aria-label="{{ project.data.title }} ({{ project.data.cardLabel or project.data.industry }})" style="--x: {{ at[0] }}; --y: {{ at[1] }}; --w: {{ at[2] }}; --pw: {{ at[3] }}; --py: {{ at[4] }}">
+    <img src="{{ project.data.thumbnail or project.data.coverImage }}" alt="{{ project.data.title }}" sizes="(max-width: 720px) 65vw, 400px">
     <span class="tip"><span class="tip__card wall__card">
-      <span class="label">{{ project.data.industry }}</span>
+      <span class="label">{{ project.data.cardLabel or project.data.industry }}</span>
       <h3>{{ project.data.title }}</h3>
-      <span class="cap__what">{{ project.data.deliverables if project.data.deliverables is string else project.data.deliverables[0] }}{% if project.data.client %} &middot; {{ project.data.client }}{% endif %}</span>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg></span>
     </span></span>
   </a>
   {%- endfor %}
 </nav>
+<script>
+  // No hover on a touch screen: a cover or a mockup takes its colour while
+  // it is in the middle of the screen instead (.is-lit in style.css)
+  if (matchMedia("(hover: none)").matches && "IntersectionObserver" in window) {
+    const lit = new IntersectionObserver((seen) => seen.forEach((e) => e.target.classList.toggle("is-lit", e.isIntersecting)), { rootMargin: "-35% 0px -35% 0px" });
+    document.querySelectorAll(".work .card, .wall__item").forEach((el) => lit.observe(el));
+  }
+</script>
 
 <div class="gap" aria-hidden="true"></div>
 
@@ -94,28 +98,42 @@ tools:
 
 <div class="gap" style="--rows: 1" aria-hidden="true"></div>
 
-{#- Their marks (the Figma's own vectors, white), each at the height it has there -#}
-<div class="sheet clients" style="--h: 4" data-snap>
-  {%- for logo in [
-    { file: "ayicc.svg", name: "African Youth Initiative on Climate Change", h: 56 },
-    { file: "ciff.svg", name: "Children’s Investment Fund Foundation", h: 40 },
-    { file: "greenpeace.svg", name: "Greenpeace", h: 32 },
-    { file: "unfccc-champions.svg", name: "UN Climate Change High-Level Champions", h: 48 },
-    { file: "inable.png", name: "inABLE", h: 40 },
-    { file: "leja.svg", name: "Leja", h: 32 },
-    { file: "kwetupride.svg", name: "Kwetu Pride", h: 32 },
-    { file: "jireh.svg", name: "Jireh Health", h: 32 },
-    { file: "lcoy.svg", name: "LCOY Kenya", h: 48 },
-    { file: "sid.svg", name: "Society for International Development", h: 84 }
-  ] %}
-  <img src="/assets/images/home/clients/{{ logo.file }}" alt="{{ logo.name }}" style="--logo-h: {{ logo.h }}px" loading="lazy">
-  {%- endfor %}
+{#- Their marks (the Figma's own vectors, white), each in a frame one square tall and `span` squares wide,
+    in a strip that scrolls round (style.css, "Previous clients"). `k` is the mark's height as a share of a
+    square, so it keeps its size in the frame on every screen; for a new mark, span must be at least
+    k x (its width / its height) + 0.6, rounded up. The list is written twice: the second copy follows the
+    first so the loop has no gap, and is hidden from screen readers. -#}
+{%- set logos = [
+  { file: "ayicc.svg", name: "African Youth Initiative on Climate Change", k: 0.58, span: 3 },
+  { file: "ciff.svg", name: "Children’s Investment Fund Foundation", k: 0.46, span: 3 },
+  { file: "greenpeace.svg", name: "Greenpeace", k: 0.32, span: 3 },
+  { file: "unfccc-champions.svg", name: "UN Climate Change High-Level Champions", k: 0.66, span: 2 },
+  { file: "inable.png", name: "inABLE", k: 0.46, span: 3 },
+  { file: "leja.svg", name: "Leja", k: 0.38, span: 2 },
+  { file: "kwetupride.svg", name: "Kwetu Pride", k: 0.36, span: 3 },
+  { file: "jireh.svg", name: "Jireh Health", k: 0.34, span: 3 },
+  { file: "lcoy.svg", name: "LCOY Kenya", k: 0.5, span: 2 },
+  { file: "sid.svg", name: "Society for International Development", k: 0.76, span: 2 }
+] %}
+<div class="sheet clients" style="--h: 1; --squares: {{ logos | sum('span') }}" data-snap>
+  {#- Pausing with no script: pressing the strip, or Space on this box from the keyboard #}
+  <input class="clients__pause visually-hidden" type="checkbox" id="clients-pause" aria-label="Pause the scrolling logos">
+  <label class="clients__hit" for="clients-pause" aria-hidden="true"></label>
+  <div class="clients__track">
+    {%- for copy in [false, true] %}
+    <ul class="clients__set{% if copy %} clients__set--copy{% endif %}"{% if copy %} aria-hidden="true"{% else %} aria-label="Previous clients"{% endif %}>
+      {%- for logo in logos %}
+      <li style="--span: {{ logo.span }}; --k: {{ logo.k }}"><img src="/assets/images/home/clients/{{ logo.file }}" alt="{% if not copy %}{{ logo.name }}{% endif %}" sizes="216px" loading="eager" fetchpriority="low"></li>
+      {%- endfor %}
+    </ul>
+    {%- endfor %}
+  </div>
 </div>
 
 <div class="gap" aria-hidden="true"></div>
 
 <!-- About: the portrait as a print, the words beside it -->
-<figure class="sheet frame frame--polaroid about__print" id="about" style="--x: 2; --w: 3; --h: 4"><img src="/assets/images/home/about-print.jpg" alt="Azadi Gathui smiling, in a coral jacket, with long braids, in front of green leaves" sizes="(max-width: 720px) 60vw, 216px" loading="lazy"><figcaption>{{ site.role }}</figcaption></figure>
+<figure class="sheet frame frame--polaroid about__print" id="about" style="--x: 2; --w: 3; --h: 4"><img src="/assets/images/home/about-print.jpg" alt="Azadi Gathui smiling, in a coral jacket, with long braids, in front of green leaves" sizes="(max-width: 720px) 60vw, 216px" loading="lazy"><figcaption><span>{{ site.role }}</span></figcaption></figure>
 <section class="sheet about__bio" style="--x: 6; --w: 6; --h: 4" data-snap>
   <p class="label">Hi, I’m {{ site.author }}.</p>
   <h2>7+ years of turning gnarly problems into human-centred solutions.</h2>

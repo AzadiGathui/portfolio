@@ -1,5 +1,6 @@
 ---
 parent: leja
+thumb: /assets/images/resume/thumbs/leja-associate.jpg
 title: "Designed campaign ads, merchandise and event stands"
 start: 2022-02
 end: 2022-10

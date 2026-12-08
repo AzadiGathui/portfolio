@@ -1,8 +1,9 @@
 ---
 parent: leja
+thumb: /assets/images/resume/thumbs/leja-product.jpg
 title: "UI/UX design for Leja’s onboarding, referrals & payments"
 start: 2022-11
-end: 2025-06
+end: 2025-04
 link: /projects/leja-business-app/
 images:
   - { src: /assets/images/resume/leja-ui/leja-phone-1.png, phone: true, alt: "Leja Grow: grow your money with savings, loans and investments" }

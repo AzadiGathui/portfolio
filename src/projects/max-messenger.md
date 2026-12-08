@@ -4,6 +4,7 @@ tagline: Research report on Russia's state-mandated messaging app
 client: InterSecLab
 industry: Digital Rights
 role: Editorial Designer
+cardLabel: Designer
 deliverables: "90-page research report"
 team:
   - name: Kayee Au
@@ -17,6 +18,7 @@ thumbnail: /assets/images/projects/max/mockup.png
 thumbnailKind: portrait   # phone | print | book | portrait: how the artefact is laid on the homepage card and case-study cover (portrait: an A4 page, three squares wide)
 ogImage: /assets/images/projects/max/mockup.png
 description: "Editorial design for InterSecLab's technical analysis of Max, Russia's state-mandated messenger: an A4 report on a four-column grid, in English, Russian and Ukrainian."
+gallery: true   # pictures in mat frames, sections a square apart (style.css, "Publication pages")
 permalink: /projects/the-max-messenger/
 sidebar: false   # no contents list: the story runs the full width, its text under a framed heading (as in the Jireh study)
 ---

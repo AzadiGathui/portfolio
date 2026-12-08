@@ -1,13 +1,12 @@
 ---
 parent: freelance
 title: "Laid out a position paper for the UNFCCC High-Level Champions"
-thumb: /assets/images/projects/aetm/spread-03-executive-summary.jpg
+thumb: /assets/images/resume/thumbs/unfccc.jpg
 org: UNFCCC High-Level Champions
 short: UNFCCC Champions
 start: 2024-09
 tags: [Adobe InDesign, Editorial design]
 link: /projects/african-energy-transition-minerals/
-timeline: { lane: editorial }
 images:
   - { src: /assets/images/projects/aetm/spread-01-cover.jpg, alt: "Position paper cover: a hand holding a turquoise mineral" }
   - { src: /assets/images/projects/aetm/spread-03-executive-summary.jpg, alt: "Executive summary spread with an acacia tree photo" }
