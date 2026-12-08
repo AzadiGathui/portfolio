@@ -19,13 +19,12 @@
 
 /* Fonts, self-hosted: Inter for all text (one variable file: every weight
    from 100 to 900, and its optical size, so large type is drawn tighter than
-   small), JetBrains Mono for the small labels, Caveat for handwritten notes.
+   small), JetBrains Mono for the small labels.
    Only these faces exist. */
 @font-face { font-family: "Inter"; src: url("/assets/fonts/inter-latin-variable-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("/assets/fonts/inter-latin-variable-italic.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Fraunces"; src: url("/assets/fonts/fraunces-italic-opsz.woff2") format("woff2"); font-weight: 250 400; font-style: italic; font-display: swap; }   /* the homepage line only (54 KB): Latin; the weight (100-900) and optical size (opsz 9-144) axes are kept, SOFT is fixed at 100 and WONK at 0 in the file (they are how the line is drawn) */
 @font-face { font-family: "JetBrains Mono"; src: url("/assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-/* Caveat (margin notes) is added by base.njk once the page has loaded: nothing above the fold uses it */
 
 /* --cell and --band are measured in cqi (the desk's width). Registered
    as lengths, each is worked out once, on .mat, and inherited as pixels;
@@ -57,7 +56,6 @@
   --f-mono: "JetBrains Mono", ui-monospace, monospace;
   --f-hero: "Fraunces", "Times New Roman", serif;   /* the homepage line */
   --f-display: var(--f-body);   /* page titles, section headings, callouts and quotes: the same face, a medium weight at heading sizes (h1, h2 below) */
-  --f-hand: "Caveat", "Segoe Print", cursive;   /* margin notes only */
 
   /* Inside a frame or reel: padding and the space between images */
   --pad: var(--space-4);
@@ -86,9 +84,7 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);   /* fast, then settling */
   --dur-page: 0.45s;        /* one page sliding off, the next on */
   --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
-  --dur-draw: 0.7s;         /* a chart drawing itself: one bar growing */
   --dur-reveal: 0.4s;       /* a label appearing after its bar */
-  --dur-flash: 1.6s;        /* a row lighting up, then fading back */
 
   /* Space: every margin, gap and padding is one of these. (Whole-block
      padding is a fraction of a cell instead: --sheet-pad, on .mat.) */
@@ -112,7 +108,7 @@
      element's own size (em in a custom property counts where it is used). */
   --unit: 4px;
   --rhythm: 24px;           /* the body line: running text steps by this (not --line, the hairline) */
-  --lh-display: round(up, calc(1.1 * 1em), var(--unit));       /* big text, figures, handwriting */
+  --lh-display: round(up, calc(1.1 * 1em), var(--unit));       /* big text, figures */
   --lh-h1: round(nearest, calc(0.9 * 1em), var(--unit));       /* the page title: 90% */
   --lh-h2: round(nearest, 1em, var(--unit));                   /* section headings: 100% */
   --lh-title: round(nearest, calc(1.25 * 1em), var(--unit));   /* headings, mono text, names */
@@ -120,12 +116,11 @@
   --lh-body: round(nearest, calc(1.5 * 1em), var(--unit));     /* running text: 16/24 */
   /* Where a line box puts its baseline: half the line height plus half the
      font's ascent less its descent (measured from the font files: Inter
-     0.969 and 0.241, JetBrains Mono 1.02 and 0.3, Caveat 0.96 and 0.3) */
+     0.969 and 0.241, JetBrains Mono 1.02 and 0.3) */
   --k: 0.364;
   --track-tight: -0.035em;  /* h1 */
   --track-snug: -0.025em;   /* h2 */
   --track-caps: 0.04em;     /* mono text */
-  --text-hand: 1.375rem;    /* handwriting (notes, polaroid captions) */
 
   /* Strokes: three styles, and nothing else. Whatever is drawn or outlined
      takes its weight and colour from here, so a line looks the same
@@ -172,6 +167,7 @@
   --key-font: 400 0.6875rem/var(--lh-display) var(--f-mono);   /* a keycap's legend: mono, like the site's other labels. 400 because that is the one weight of it loaded (600 would be a faked bold). 11px, fixed: mono letters are wider than Inter's, and at 12px+ "Contact" runs off the one-square key (7 letters x 0.6em = 46px of the key's 50px face) */
   --bezel: #4d4d4d;         /* the phone mockup's border */
   --polaroid: #333333;      /* a photo print's card */
+  --print-blank: #5c5c5c;   /* a print whose photo is still on its way: a lighter grey than the card */
   --card: #2b2b2b;          /* a project card's caption: a print lying on the mat */
   --paper: var(--brand-light);   /* light objects: the polaroid's placeholder; the light theme's ground */
   --paper-fold: #d4d4d4;
@@ -179,8 +175,7 @@
   --ink-2: #555555;         /* supporting text on paper: 6.0:1 */
 
   /* Fills that aren't colours of their own */
-  --row-lit: rgba(255, 255, 255, 0.05);   /* a CV row's fill when pointed at */
-  --row-flash: rgba(255, 255, 255, 0.16); /* a row arriving from the timeline */
+  --row-lit: rgba(255, 255, 255, 0.05);   /* a CV row's fill when pointed at (rows with a case study) */
 }
 
 /* Phones: 6 columns (squares of ~55px: a single square is a full tap
@@ -193,6 +188,9 @@
 * { box-sizing: border-box; }
 
 html { background: var(--desk); color-scheme: dark; }
+/* A jump within a page (Contact, a contents link) is travelled, not cut to, so the reader sees which way
+   they went. Not for anyone who asks for less motion. Scripts that must not glide say behavior: "instant". */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 body {
   margin: 0;
@@ -412,16 +410,16 @@ body {
 }
 /* Line icons: the drawn-line style ("Strokes", top of this file), whatever
    the icon's own viewBox: they were 1.3 to 2.2px before, by luck of the size */
-.key__icon, :is(.go, .reel__btn, .icon-link, .to-top) svg {
+.key__icon, :is(.go, .reel__btn, .carousel__btn, .icon-link, .to-top) svg {
   fill: none;
   stroke: currentColor;
   stroke-width: var(--stroke-line);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.key__icon *, :is(.go, .reel__btn, .icon-link, .to-top) svg * { vector-effect: non-scaling-stroke; }
+.key__icon *, :is(.go, .reel__btn, .carousel__btn, .icon-link, .to-top) svg * { vector-effect: non-scaling-stroke; }
 .key__icon, .to-top svg { width: 18px; height: 18px; }
-:is(.go, .reel__btn, .icon-link) svg { width: 20px; height: 20px; }
+:is(.go, .reel__btn, .carousel__btn, .icon-link) svg { width: 20px; height: 20px; }
 /* A tap target at least 44px tall, whatever the key looks like: an
    invisible box over the key and its margin */
 .key::after { content: ""; position: absolute; inset: -4px -3px -7px; }
@@ -445,7 +443,7 @@ body {
   .key--icon .key__icon { display: block; }
   .key::after { inset: -6px -2px -6px; }   /* 44px+ however small the squares */
 }
-/* "Contact" needs a 72px square, which the mat reaches at about 1100px wide;
+/* A legend needs about a 72px square, which the mat reaches at about 1100px wide;
    below that the keys that have an icon show it instead, as on a phone */
 @media (min-width: 721px) and (max-width: 1100px) {
   .key--icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -697,7 +695,6 @@ body {
 /* Clients: the label takes the first slot, then a name (logo later) per
    3 x 1 squares, each in a padded black frame: eight slots, two rows of
    four */
-.clients .label { grid-column: span 3; align-self: center; }
 .client { grid-column: span 3; --pad: var(--space-2); place-items: center; }
 .client > span {            /* a name until there are logo files */
   font: 400 var(--text-sm)/var(--lh-title) var(--f-body);
@@ -720,7 +717,6 @@ body {
   .more .cap > .go { grid-row: 1 / span 2; margin-top: 0; }
   .more__cap > .label, .more__cap .cap__body { padding-left: 0; }
   .more .cap h3 { --clamp: 3; }
-  .more .cap__what { --clamp: 3; }
 }
 
 /* ------------------------------------------------------------------
@@ -763,18 +759,41 @@ img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
 .frame--plain img { object-fit: cover; }
 
 .frame--polaroid {
+  /* Every print is one size on every screen, whatever its photo and words: the width is set, the photo's box is that
+     width at Figma's crop (19:18), and the caption's box is always two lines (longer words are cut),
+     the words centred in it */
+  --print-w: 13rem; --cap-size: 0.75rem;
   --edge: var(--lift-1);
-  grid-template-rows: minmax(0, 1fr) auto;
-  padding: 5% 5% 0;
+  width: var(--print-w);
+  grid-template-rows: auto auto;
+  align-content: start;
+  padding: var(--space-2) var(--space-2) 0;
   background: var(--polaroid);
 }
-.frame--polaroid img, .frame--polaroid .ph { object-fit: cover; }
+.frame--polaroid img, .frame--polaroid .ph { height: auto; aspect-ratio: 19 / 18; object-fit: cover; }
+.frame--polaroid picture { background: var(--print-blank); }   /* behind the photo, not on it: it stays while the photo fades in */
+/* A photo develops (base.njk): from the blank grey, faint shapes come first, then contrast, and colour
+   last, as an instant photo does. Only on screen with motion allowed; otherwise photos simply appear. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .develops .frame--polaroid img:not(.is-in) { opacity: 0; }
+  .develops .frame--polaroid img.is-in { animation: develop 2.4s ease-in-out both; }
+}
+@keyframes develop {
+  0%   { opacity: 0;    filter: saturate(0) contrast(0.5) brightness(1.3) sepia(0.4); }
+  40%  { opacity: 0.55; filter: saturate(0.1) contrast(0.65) brightness(1.2) sepia(0.35); }
+  70%  { opacity: 0.9;  filter: saturate(0.5) contrast(0.85) brightness(1.08) sepia(0.2); }
+  100% { opacity: 1;    filter: saturate(1) contrast(1) brightness(1) sepia(0); }
+}
 .frame--polaroid figcaption {
-  padding: var(--space-4) var(--space-4) calc(var(--space-5) * 2);
-  font: 400 var(--text-hand)/var(--lh-display) var(--f-hand);
+  /* 12px above and below the words, and 12px to the print's edges (its own 8px and these 4px) */
+  box-sizing: content-box; height: calc(var(--cap-size) * 1.4 * 2);
+  display: grid; align-content: center;
+  padding: var(--space-3) var(--space-1);
+  font: 400 var(--cap-size)/1.4 var(--f-body);
   color: var(--text);
   text-align: center;
 }
+.frame--polaroid figcaption span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; }
 .frame--polaroid .ph { background: repeating-linear-gradient(45deg, var(--paper-fold) 0 6px, var(--paper) 6px 12px); color: var(--ink-2); }
 /* On a phone: a print of its real size, not the screen's width: four of
    the six columns, centred and lifted off the mat, with
@@ -784,7 +803,6 @@ img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
     grid-column: 2 / span 4;
     --edge: var(--lift-2);
   }
-  .frame--polaroid figcaption { padding: var(--space-3) var(--space-2) var(--space-5); font-size: var(--text-hand); }
   /* above its top right corner: below it, it would land on the heading */
   .frame--polaroid .note { opacity: 1; top: 0; bottom: auto; translate: 20% -115%; rotate: 4deg; }
 }
@@ -799,9 +817,9 @@ img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
   padding: var(--space-2);
 }
 
-/* Mono text: ONE style, for every label, tag, button, caption in the
-   timeline, placeholder and tool. Roles differ only by box and colour. */
-.label, .btn, .tag, .more-link, .ph, .tl__year, .tl__name, .tl__track a, .tl__today span,
+/* Mono text: ONE style, for every label, tag, button, placeholder
+   and tool. Roles differ only by box and colour. */
+.label, .btn, .tag, .ph,
 .tool, .prose th, .pull-quote cite, .title-sup {
   font: 400 var(--text-xs)/var(--lh-title) var(--f-mono);
   letter-spacing: var(--track-caps);
@@ -832,9 +850,8 @@ p { margin: var(--space-3) 0 0; color: var(--text); text-wrap: pretty; }
    moved, and don't need to be: they share their block's lines. Objects
    lying on the mat at an angle (the process strip, notes, tools) are left
    as they are. */
-.label, .btn, .tag, .ph, .tl__year, .tl__name, .tl__track a, .tl__today span, .tool, .prose th, .pull-quote cite, .title-sup { --k: 0.36; }
-.note, .annot__note, .frame--polaroid figcaption { --k: 0.33; }
-.mat__content :is(h1, h2, h3, h4, p, :is(.prose, .entry__text, .entry__roles, .team, .toc) li, dt, dd, .facts > div, figcaption, blockquote, .label, .caption, .row__date, .entry__date, .tl__name, .tl__year):not(.flow *, .note, .annot__note, .finding, .rw *, .tool *, .frame--polaroid *, .key *, .toc-pill *, button *, .facts > div *, li:not(:has(> :is(p, dl, figcaption))) li, :has(> :is(p, dl, figcaption))) {
+.label, .btn, .tag, .ph, .tool, .prose th, .pull-quote cite, .title-sup { --k: 0.36; }
+.mat__content :is(h1, h2, h3, h4, p, :is(.prose, .team, .toc) li, dt, dd, .facts > div, figcaption, blockquote, .label, .caption, .row__date):not(.flow *, .note, .annot__note, .finding, .rw *, .tool *, .frame--polaroid *, .key *, .toc-pill *, button *, .facts > div *, li:not(:has(> :is(p, dl, figcaption))) li, :has(> :is(p, dl, figcaption))) {
   --o: calc(0.5lh + var(--k) * 1em + var(--top-off, 0px));   /* --top-off: how far into a unit the block starts, when it does (snap.js) */
   translate: 0 calc(round(nearest, var(--o), var(--unit)) - var(--o));
 }
@@ -863,13 +880,13 @@ p { margin: var(--space-3) 0 0; color: var(--text); text-wrap: pretty; }
 }
 
 /* Figures that are compared down a column line up: dates, years, durations, tables, stats */
-:is(.row__date, .entry__date, .tl, .facts, .prose table, .stat-card__value, time) { font-variant-numeric: tabular-nums lining-nums; }
+:is(.row__date, .facts, .prose table, .stat-card__value, time) { font-variant-numeric: tabular-nums lining-nums; }
 /* Quotes and bullets hang outside the text edge, so the letters line up (Safari; others ignore it) */
 .prose { hanging-punctuation: first last; }
 a { color: inherit; }
 /* Text links: an underline that fades in. In running text it is already
    there, faint. */
-p a, li a, h3 a, figcaption a, .more-link, .foot__mail, .toc a, .tl__track a {
+p a, li a, h3 a, figcaption a, .foot__mail, .toc a {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 1px;
@@ -877,9 +894,8 @@ p a, li a, h3 a, figcaption a, .more-link, .foot__mail, .toc a, .tl__track a {
   transition: text-decoration-color var(--dur) var(--ease);
 }
 p a, li a, h3 a, figcaption a { text-decoration-color: var(--text-2); }   /* a link must be found without hovering: 5.4:1 on the mat */
-:is(p a, li a, h3 a, figcaption a, .more-link, .foot__mail, .toc a, .tl__track a):is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+:is(p a, li a, h3 a, figcaption a, .foot__mail, .toc a):is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .mat__content a[href^="http"]:not(.icon-link, .face__link)::after { content: "\2009\2197"; font-size: 0.8em; line-height: 0; }   /* an icon already says where it goes. line-height 0: whichever font supplies the arrow, it can never make its line taller than the rest */
-.more-link { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: var(--space-1); color: var(--text); }
 
 /* Keyboard focus: one clear ring everywhere */
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
@@ -919,13 +935,12 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 .cap__body { grid-column: 1 / -2; grid-row: 2; min-width: 0; }
 .cap > .go { grid-column: -2 / -1; grid-row: 1 / span 2; place-self: start center; }   /* the last column only; the text rows are as tall as their text */
 /* Text that stops after --clamp lines (2 unless set) */
-.cap h3, .cap__what, .pager__title {
+.cap h3, .pager__title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--clamp, 2);
   overflow: hidden;
 }
-.cap__what { margin: var(--space-2) 0 0; font-size: var(--text-sm); line-height: var(--lh-small); }
 /* A card's title underlines with its link. Offset kept small: the line
    clamp's overflow would cut a lower underline off */
 a:is(:hover, :focus-visible) :is(.cap h3, .pager__title) { text-decoration: underline; text-underline-offset: 0.12em; text-decoration-thickness: 1px; }
@@ -933,14 +948,15 @@ a:is(:hover, :focus-visible) :is(.cap h3, .pager__title) { text-decoration: unde
 /* Outlined buttons (the arrow, a reel's previous / next, the LinkedIn and
    GitHub icons, the dashboard's load button): a 1px line that fills with
    the text colour on hover or focus */
-.go, .btn, .reel__btn, .icon-link {
+.go, .btn, .reel__btn, .carousel__btn, .icon-link {
   border: var(--line);
   color: var(--text);
   transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-:is(a:hover, a:focus-visible, .entry__toggle:focus-visible, summary:hover, summary:focus-visible) .go,
+:is(a:hover, a:focus-visible) .go,
 .btn:is(:hover, :focus-visible),
 .reel__btn:is(:hover:not(:disabled), :focus-visible),
+.carousel__btn:focus-visible,
 .icon-link:is(:hover, :focus-visible) { background: var(--text); border-color: var(--text); color: var(--mat); }
 
 /* The arrow: a square, the size of a reel's previous / next, that tilts up toward the page on hover */
@@ -1010,7 +1026,7 @@ a:hover .go svg, a:focus-visible .go svg { rotate: -45deg; }
   /* four caption squares (titles wrap more); the artefact sits on the
      cover's bottom line, overhanging into the side the card leaves empty */
   .card { --cap: 4; --pb: 1; }
-  .card__cap h3, .card__cap .cap__what { --clamp: 3; }   /* a deliverable is cut off mid-word at two lines */
+  .card__cap h3 { --clamp: 3; }   /* a deliverable is cut off mid-word at two lines */
   .card__art { --lift: 0; }
   .work .card:nth-child(odd) .card__art { left: auto; right: 0; }
   .work .card:nth-child(even) .card__art { right: auto; left: 0; }
@@ -1167,175 +1183,46 @@ html:not(.js) [data-print] { display: none; }                  /* it needs cv.js
   cursor: pointer;
 }
 
-/* Timeline (the CV's one figure), in a frame like the other images:
-   three squares of lane names, then the years (--years) sharing the rest of the
-   width (--year, at least one square each); each lane track is a row of
-   squares. Bars sit at --s / --e (months from Jan 2020), track --r. On a
-   phone it scrolls sideways. */
-.tl-figure { margin: 0; }
-.tl-frame { grid-column: 1 / -1; display: block; }   /* block: as a grid item the scroll box could shrink to nothing. Whole squares tall (snap.js) */
-.tl-caption { grid-column: 1 / -1; padding-top: var(--space-2); }   /* outside the frame, in the square below it */
-.tl-scroll { position: relative; container-type: inline-size; padding-bottom: var(--space-2); }   /* relative: keeps the hidden labels inside it */
-.tl {
-  display: grid;
-  --names: calc(var(--cell) * 3);
-  --year: max(var(--cell), (100cqi - var(--names)) / var(--years, 7));   /* --years: set by the page. Dates are continuous: the years share the plot, which starts and ends on mat lines (the names column and the frame edge) */
-  grid-template-columns: var(--names) repeat(var(--years, 7), var(--year));
-  --row: round(nearest, calc(var(--cell) * 0.7), calc(var(--unit) * 2));   /* shorter than a square: the chart is a figure, not a block of text. Whole 8px, so its text stays on the unit */
-  grid-auto-rows: var(--row);
-  position: relative;
-}
-.tl__year {
-  grid-row: 1;
-  align-self: end;
-  padding: 0 0 var(--space-2);
-  color: var(--text-2);
-}
-.tl__name {
-  grid-column: 1;
-  grid-row: var(--y) / span var(--rows, 1);   /* explicit: otherwise it flows into the year row */
-  margin: 0;
-  padding-top: var(--space-2);
-  color: var(--text-2);
-}
-.tl__track {
-  grid-column: 2 / -1;
-  grid-row: var(--y) / span var(--rows, 1);
-  position: relative;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.tl__track li {
-  position: absolute;
-  left: calc((var(--s) - 1) / 12 * var(--year));
-  top: calc((var(--r, 1) - 1) * var(--row));
-  height: var(--row);
-  width: max(5px, calc((var(--e) - var(--s)) / 12 * var(--year)));
-}
-.tl__track a {               /* label above its bar; may run past a short bar */
-  position: absolute;
-  left: 0;
-  top: 14%;
-  white-space: nowrap;
-  padding: 0.5em 0.3em;      /* a target 24px tall, more than the text itself */
-  margin: -0.5em -0.3em;
-}
-.tl__track li::after {       /* the bar: a role's is heavy and bright, a freelance project's light */
-  content: "";
-  position: absolute;
-  inset: 52% 0 auto 0;
-  height: 8px;
-  background: var(--text);
-}
-.tl__track li.is-minor::after { height: var(--unit); margin-top: var(--unit); background: var(--text-2); }   /* half the role's 8px, centred on it */
-.tl__track li.is-minor a { color: var(--text-2); }
-.tl__track li.is-late a { left: auto; right: 0; }   /* a bar near Today: its label reads leftwards from the bar's end, not off the chart */
-.tl__track li.is-ongoing::after {   /* still going: an arrow tip at Today */
-  height: 10px;
-  margin-top: -1px;
-  clip-path: polygon(0 2px, calc(100% - 7px) 2px, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, calc(100% - 7px) 8px, 0 8px);
-}
-.tl__today {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--names) + (var(--s) - 1) / 12 * var(--year));
-  border-left: var(--line-dashed);
-  pointer-events: none;
-}
-.tl__today span { position: absolute; bottom: 4px; right: 4px; color: var(--text); }   /* at the foot: on a narrow screen the top is where the last year's label is */
-
-/* A lane's freelance work: one hairline over its whole span with a tick at
-   each project's own dates, so a gap on the line is a gap in the work. The
-   projects themselves are listed in the panel (cv.js). */
-.tl__track li.is-group::after { height: 1px; margin-top: calc(var(--unit) - 0.5px); background: var(--text-2); }
-.tl__track li.is-group a { color: var(--text-2); }
-.tl__tick {
-  position: absolute;
-  top: 52%;
-  height: 8px;
-  left: calc((var(--ts) - var(--s)) / 12 * var(--year));
-  width: max(5px, calc((var(--te) - var(--ts)) / 12 * var(--year)));
-  background: var(--text-2);
-  pointer-events: none;
-}
-
-/* The bar whose entry the panel shows, and the project picked in a group */
-.tl__name, .tl__track { transition: opacity var(--dur) var(--ease); }
-.tl .is-dim { opacity: 0.25; }
-
-/* Pointing at a bar (or its card, or a row) lights it and dims the rest (cv.js) */
-.tl__track li { transition: opacity var(--dur) var(--ease); }
-.tl.has-link .tl__track li:not(.is-linked) { opacity: 0.3; }
-
-/* The chart draws itself once it scrolls into view (cv.js adds .is-drawn):
-   each bar grows from its start to its end, oldest first, its label
-   following, then Today. Without JS, or with "reduce motion", it is
-   simply there. */
-@media (prefers-reduced-motion: no-preference) {
-  .tl__track li::after { transform-origin: left; transition: scale var(--dur-draw) var(--ease-out) calc(var(--s) * 14ms); }
-  .tl__track a { transition: opacity var(--dur-reveal) var(--ease) calc(var(--s) * 14ms + var(--dur)); }
-  .tl__today { transition: opacity var(--dur-reveal) var(--ease) calc(var(--dur-draw) * 2); }
-  .tl__tick { transition: opacity var(--dur-reveal) var(--ease) calc(var(--ts) * 14ms + var(--dur)); }
-  .js .tl:not(.is-drawn) .tl__track li::after { scale: 0 1; }
-  .js .tl:not(.is-drawn) :is(.tl__track a, .tl__tick, .tl__today) { opacity: 0; }
-}
-
-/* The lane names (cv.js makes each a button): pointing at one fades the
-   other lanes. The chart only: the cards below stay whole. The button fills
-   its name's whole cell, so the left axis is the target. Kept: underlined. */
-.tl__lane { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; text-transform: inherit; cursor: pointer; }
-.tl__lane:is(:hover, :focus-visible) { color: var(--text); }
-.tl__lane[aria-pressed="true"] { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
-
-
 /* ------------------------------------------------------------------
-   CV cards (partials/cv-entry.njk). Everything on the mat's grid: a
-   card's edges, every row's line and every frame lie on the mat's
-   printed lines, and every button (its usual size) is centred in a
-   square. A card has no padding of its own
-   (it's an .area: its columns are the mat's); blocks of text inside
-   are rounded up to whole squares ([data-cells], snap.js), so what
-   follows them starts on a line.
+   CV cards (partials/cv-entry.njk). Each section's cards are stacked in
+   one filled frame (.cv-list), whole squares tall (snap.js), so its border
+   lies on the mat's lines. Inside it nothing snaps and a card has no border
+   of its own: one padding spaces everything, so there is twice as much
+   between two roles as within one.
 
-   Each column answers one question on every card. The details (first
-   four squares, pinned while the card is in view): who was I, where,
-   when. Folded, that's type, role, org, years and how long; the roles
-   held, about and tags join them once a row is open. The rows (from the
-   fifth square): what did I make. Each row is one square: the mockup,
-   fitted whole in a 2 x 1 slot, the deliverable's name (with a ↗ if it
-   has a case study), its years, and a chevron in the last square. Open,
-   its role and story sit under the line, then its reel.
-
-   Nothing moves when a row opens or closes: rows open below their own
-   line, the details only grow downwards, and the card's height is
-   whole squares (snap.js).
+   A card shows the same thing all the time. The details (first four
+   squares, pinned while the card is in view): the role, org and years.
+   The rows (from the fifth square): one per deliverable, with one picture,
+   its name and, if it has a case study, the arrow the homepage's cards
+   have; that row is a link. --unsnapped: snap.js and grid.js leave the
+   blocks inside alone.
    ------------------------------------------------------------------ */
 .mat__content { --below-keys: calc(var(--space-4) + var(--cell) + var(--space-4)); }   /* clear of the pinned keys */
 
+/* The one padding inside a CV frame: 8px at 320, 12px at 375, 16px from there up */
+.sheet.entry, .sheet.cv-intro { --entry-pad: min(round(down, calc(var(--cell) / 4), var(--unit)), var(--space-4)); }
+
+/* what rounding up to a square leaves over is shared equally round the cards;
+   the -1px margin puts the right and bottom borders on the mat's lines */
+.sheet.cv-list { --unsnapped: 1; grid-auto-rows: auto; align-content: space-evenly; margin: 0 -1px -1px 0; background: var(--mat); box-shadow: inset 0 0 0 1px var(--rule); }
 .sheet.entry {
-  --slack: 0px;            /* set by snap.js: what rounding to whole squares leaves over, at the bottom */
-  --thumb-w: calc(var(--cell) * 2);   /* the mockup's slot: two squares wide, one tall */
-  padding: 0 0 var(--slack);
-  margin: 0 -1px -1px 0;   /* the 1px border lands on the mat's printed lines */
-  background: var(--mat);  /* the fill hides the grid lines inside it, like a frame's */
-  box-shadow: inset 0 0 0 1px var(--rule);
+  --thumb-w: min(calc(var(--cell) * 2), 8rem);
+  grid-row: auto;
+  padding: 0;
   grid-auto-rows: auto;
   align-items: start;
   scroll-margin-top: var(--below-keys);
 }
-/* Two lines of heading (2 x 1.25 x 20px) fill exactly one square, with
-   what's left of it shared above and below, whatever size a square is */
-.entry__meta { --pad-y: max(var(--space-1), round(down, (var(--cell) - 2 * var(--rhythm)) / 2, var(--unit))); grid-column: 1 / span 4; grid-row: 1; position: relative; padding: var(--pad-y) var(--plate-pad); }   /* four squares: the rows start in the fifth. Two heading lines (2 x 24px) centred in a square, in whole units */
+.entry__meta { grid-column: 1 / span 4; grid-row: 1; position: relative; padding: var(--entry-pad); }   /* four squares: the rows start in the fifth */
 .entry__body { grid-column: 5 / -1; grid-row: 1; min-width: 0; }
-@media (min-width: 721px) {
+@media (min-width: 1100px) {
   .entry__meta { position: sticky; top: var(--below-keys); }
 }
 
-/* Details. Order: "role at org"; type · years · how long; roles held, about, tags */
+/* Details: the role, then where and when */
 .entry__meta > :first-child { margin-top: 0; }
 .entry__meta h3 { margin-top: 0; }
+.print-only { display: none; }   /* the longer story: for the printed CV (cv-print.css) */
 /* Where and when (always shown), then the kind of work and how long (once
    open): Barlow, small, grey, on the body line, so the role and "where ·
    when" fill one square. Not mono: these are facts to read, not labels. */
@@ -1348,193 +1235,87 @@ html:not(.js) [data-print] { display: none; }                  /* it needs cv.js
 /* Skills and tools: a small grey list in their own casing, after a label */
 .tools { margin: var(--space-3) 0 0; font-size: var(--text-sm); line-height: var(--lh-small); color: var(--text-2); }
 .tools .label { display: inline; margin-right: var(--space-2); }
-/* Folded, the details are only "role at org", so a one-role card is one
-   square tall like its row (the row shows the years). Everything else
-   joins it, below, once a row is open; nothing appears above the
-   heading, so it never moves. (A card with no rows, Education, never folds.) */
-.entry:has(.entry__row):not(:has(.entry__row[open])) .entry__meta :is(.entry__date, .entry__roles, .entry__about, .tools) { display: none; }
 
-/* The whole header opens or closes the card's rows (cv.js) */
-.entry__toggle { position: absolute; inset: 0; z-index: 1; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
-.entry__toggle:focus-visible { outline-offset: calc(var(--space-2) * -1); }   /* the usual ring, drawn inside the card */
-
-/* Rows. Each starts on a mat line, drawn in the card's border colour */
-.entry__row { scroll-margin-top: var(--below-keys); }
-.entry__row > summary {
+/* Rows; the ones with a case study are links. Half the padding on each side
+   of a row, and half round them all: a whole one at the edges and between
+   pictures, and the hover fill is even above and below */
+.entry__rows { padding-block: calc(var(--entry-pad) / 2); }
+.entry__item { scroll-margin-top: var(--below-keys); }
+.entry__row {
   display: grid;
-  grid-template-columns: var(--thumb-w) minmax(0, 1fr) auto var(--cell);
-  column-gap: var(--space-4);
+  grid-template-columns: var(--thumb-w) minmax(0, 1fr) auto;
+  column-gap: var(--entry-pad);
   align-items: center;
-  min-height: var(--cell);   /* one square (snap.js rounds up anything taller) */
-  list-style: none;
-  cursor: pointer;
-  transition: background-color var(--dur) var(--ease);
+  padding: calc(var(--entry-pad) / 2) var(--entry-pad);
+  text-decoration: none;
 }
-.entry__row > summary::-webkit-details-marker { display: none; }
-.entry__row > summary:is(:hover, :focus-visible) { background: var(--row-lit); }   /* pointed at: a slightly brighter fill (and its chevron fills, as every icon button does) */
-.entry__row > summary:focus-visible { outline: var(--stroke-accent) solid var(--text); outline-offset: -2px; }   /* keyboard: the usual ring too, inside the row so it isn't cut off */
+a.entry__row { transition: background-color var(--dur) var(--ease); }
+a.entry__row:is(:hover, :focus-visible) { background: var(--row-lit); }
+a.entry__row:is(:hover, :focus-visible) .row__title { text-decoration: underline; text-underline-offset: 0.12em; text-decoration-thickness: 1px; }   /* as a card's title does */
+a.entry__row:focus-visible { outline: var(--stroke-accent) solid var(--text); outline-offset: -2px; }   /* inside the row, so it isn't cut off */
 
-/* The mockup, whole: fitted in its slot, never cropped, with the shadow
-   it casts on the mat ("More work" on the homepage). Editorial work
-   shows an open spread (`thumb:` in its file) */
-.row__thumb { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; height: var(--cell); padding: calc(var(--cell) * 0.1); }   /* one track the slot's size (as .frame): the image fits it, never spills */
-.row__thumb:empty { box-shadow: inset 0 0 0 1px var(--mat-line); }   /* no image yet: an empty frame */
-.row__thumb picture { display: block; width: 100%; height: 100%; min-height: 0; }
-.row__thumb > img, .row__thumb > picture > img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(var(--lift-2)); }
-/* Phones side by side, as large as fit the slot both ways: as tall as
-   it is, unless three of them would be wider than it is */
-.row__thumb:has(.phone-frame) { --gap: calc(var(--cell) * 0.06); display: flex; justify-content: center; align-items: center; gap: var(--gap); container-type: size; }
-.row__thumb .phone-frame { --phone-h: calc(var(--w) * 2); --w: min(50cqh, (100cqw - 2 * var(--gap)) / 3); flex: none; width: var(--w); height: calc(var(--w) * 2); filter: drop-shadow(var(--lift-2)); }   /* explicit: the screenshot inside must not stretch the 1:2 phone */
+/* The picture: made for this slot (scripts/cv-thumbs.py), flat on the card */
+.row__thumb { min-width: 0; }
+.row__thumb:empty { aspect-ratio: 9 / 4; box-shadow: inset 0 0 0 1px var(--mat-line); }   /* no image yet: an empty frame */
+.row__thumb picture { display: block; }
+.row__thumb img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 4; object-fit: cover; }   /* the picture's own shape at every width, so its margins are never trimmed */
 
-/* What I did: up to two lines (they fit one square), cut short with … after that */
-.row__title { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.row__case { color: var(--text-2); }
-.row__date { grid-column: 3; white-space: nowrap; font-size: var(--text-sm); color: var(--text-2); }   /* only when they differ from the card's */
-/* The chevron: the line's last square, with or without dates */
-.row__chevron { grid-column: -2; grid-row: 1; place-self: center; }   /* the usual icon button, centred in the line's last square */
-.entry__row[open] > summary .row__chevron svg { rotate: 180deg; }
-/* Borderless: the row's own outline and fill already say it is a control, and a second box
-   inside the line looked crowded. It keeps its square (the target), and does not fill on hover. */
-.row__chevron, .entry__row > summary:is(:hover, :focus-visible) .row__chevron { border-color: transparent; background: none; color: var(--text); }
-/* Folded, a row shows the year it ended; opened, the whole range */
-.entry__row:not([open]) .row__date-full, .entry__row[open] .row__date-short { display: none; }
-/* Open, a row gives its width to the text: no thumbnail (its images are
-   in the reel below), and the description in full, from the row's edge */
-.entry__row[open] > summary .row__thumb { display: none; }
-.entry__row[open] > summary .row__title { grid-column: 1 / 3; padding: var(--space-3) 0 var(--space-3) var(--space-4); -webkit-line-clamp: unset; font-weight: 600; padding-bottom: var(--space-1); }   /* open: a heading over its story (the system's one emphasis weight) */
+/* What I did, always in full (nothing opens to show the rest) */
+.row__title { grid-column: 2; min-width: 0; }
+div.entry__row .row__title { grid-column: 2 / -1; }   /* no arrow: its words have the room */
+.row__date { white-space: nowrap; font-size: var(--text-sm); color: var(--text-2); }   /* printed only (.print-only) */
+.row__go { grid-column: -2; grid-row: 1; place-self: center; }   /* the usual arrow, at the row's end */
 
-/* An open row: its text (whole squares, its arrow in the top-right
-   square), then its reel, across the row's full width */
-.row__text { position: relative; padding: var(--space-2) var(--space-4) var(--space-4); }   /* close under its title: a heading belongs to the text below it */
-.row__text > :first-child { margin-top: 0; }
-.row__about { margin: 0; color: var(--text-2); }   /* context, before the story */
-.row__type { margin-bottom: var(--space-2); }   /* "Volunteer" */
-.row__text .tools { margin-top: var(--space-4); }
-.row__text .entry__text:not(:first-child) { margin-top: var(--space-3); }
-.row__text .entry__go { margin-top: var(--space-2); }   /* "Read the case study →", the homepage's link style */
-.row__body .sheet.reel { margin: 0; padding-block: 0; }
-/* its previous / next: the usual buttons, each centred in one of the reel's two bottom-right squares */
-.entry .reel { --inset: calc((var(--cell) - var(--tap)) / 2); }   /* a button's margin in its square */
-.entry .reel__btn { bottom: var(--inset); }
-.entry .reel__btn--next { right: var(--inset); }
-.entry .reel__btn--previous { right: calc(var(--cell) + var(--inset)); }
-
-/* Body text: the same as any paragraph; lists get a dash for a marker */
-.entry__text > :first-child { margin-top: 0; }
-/* The story in grey under its white heading, as a case study's body is */
-.entry__text :is(p, li) { color: var(--text-2); }
-.entry__text strong { color: var(--text); font-weight: 600; }
-.entry__text ul { margin: var(--space-2) 0 0; padding-left: var(--space-4); list-style: none; }
-.entry__text li { position: relative; }
-.entry__text li::before { content: "\2013"; position: absolute; left: calc(var(--space-4) * -1); color: var(--text-2); }
-.entry__text li + li { margin-top: var(--space-1); }
-.entry__text ul ul { margin-top: var(--space-1); }
-.entry__text p { margin-top: var(--space-2); }
-.sheet.entry :is(p, li) { text-wrap: pretty; }   /* balance is for headings: in body text it leaves a ragged, short measure */
-.entry__go { text-decoration: none; }
-
-/* Section bars (Career timeline, Experience, Education): the label on
-   the bottom of its square, a button or key in the last squares */
+/* Section bars (Experience, Education): the label on the bottom of its square */
 .sheet.cv-section { align-items: end; }
 .cv-section h2 { grid-column: 1 / span 6; margin: 0; padding-bottom: var(--space-2); }
-.cv-section__all { grid-column: -3 / -1; place-self: center; }   /* the usual button, centred in its two squares */
-html:not(.js) .cv-section__all { display: none; }
 
-/* The timeline's key: the two kinds of bar, as they're drawn */
-.tl-key { grid-column: 7 / -1; justify-self: end; display: flex; align-items: center; gap: var(--space-2); margin: 0; padding-bottom: var(--space-2); }
-.tl-key__bar { display: inline-block; width: 24px; background: var(--text); margin-left: var(--space-3); }
-.tl-key__bar--major { height: 8px; }
-.tl-key__bar--minor { height: 8px; background: linear-gradient(var(--text-2), var(--text-2)) center / 100% 1px no-repeat, linear-gradient(90deg, var(--text-2) 0 5px, transparent 5px 12px, var(--text-2) 12px 17px, transparent 17px) left / 100% 100% no-repeat; }   /* a hairline with ticks on it */
-
-/* The intro: its text whole squares, then the contact row on the squares
-   (email, LinkedIn and GitHub one each, Save as PDF two), each button its
-   usual size, centred in its squares */
-.sheet.cv-intro { grid-auto-rows: auto; }   /* rows as tall as their content, which is whole squares */
-.cv-intro__text { grid-column: 1 / -1; padding-block: var(--sheet-pad); }
-.cv-intro .contact { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-auto-rows: var(--cell); align-items: stretch; gap: 0; margin: 0; }   /* stretch: each item fills its squares */
-.cv-intro .contact li { display: grid; place-items: center; }   /* each button the usual size, centred in its squares */
-.cv-intro .contact [data-print] { grid-column: span 2; margin: 0; }
-
-/* A bar on the timeline and the card or row it stands for light up together (cv.js) */
-.entry.is-linked .entry__row > summary, .entry__row.is-linked > summary { background: var(--row-lit); }   /* a card's rows, or one row: the same fill as hovering them */
-@keyframes cv-flash { from { background: var(--row-flash); } }
-.entry__row.is-flash > summary, .entry.is-flash > .entry__meta { animation: cv-flash var(--dur-flash) var(--ease-out) both; }
+/* The intro, in a frame like a case study's title (.title-plate). The frame
+   is whole squares tall; what is inside it is spaced by its own padding.
+   What rounding up to a square leaves over is shared equally above, between
+   and below the words and the contacts */
+.sheet.cv-intro { --unsnapped: 1; grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; align-content: space-evenly; row-gap: var(--entry-pad); padding: var(--entry-pad); margin: 0 -1px -1px 0; background: var(--mat); box-shadow: inset 0 0 0 1px var(--rule); }   /* the border on the mat's lines, as the card lists' below */
+.cv-intro__text > :last-child { margin-bottom: 0; }
+.cv-intro .contact { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.cv-intro .contact [data-print] { margin: 0; }
 
 /* ------------------------------------------------------------------
-   The CV on a phone (six squares across): no timeline; the intro's
-   short line in place of the tagline; each card's details above its
-   rows; a row's line is its mockup (2 x 2), heading, summary and
-   dates, the chevron in the last square.
+   The CV on a phone (six squares across): the intro's short line in
+   place of the tagline; each card's details above its rows; a row's line
+   is its picture, name, and arrow.
    ------------------------------------------------------------------ */
 .cv__tagline { max-width: var(--measure); }
 .cv__ask { display: none; }
 
-/* A tablet (squares under 56px): the timeline's title and key stack.
-   (After the rules it overrides.) */
-@media (max-width: 899px) {
-  .tl-head { grid-row: span 2; }
-  .tl-head h2 { grid-row: 1; }
-  .tl-key { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
-  .tl-key__bar:first-child { margin-left: 0; }
+/* Under 1100px (a small laptop, a tablet, a phone): each card's details
+   above its rows, so the rows have the width and a name stays on two lines */
+@media (max-width: 1099px) {
+  .entry__meta { grid-column: 1 / -1; padding-bottom: calc(var(--entry-pad) / 2); }
+  .entry__body { grid-column: 1 / -1; grid-row: 2; }
+  .entry__rows { padding-top: 0; }
 }
 
 @media (max-width: 720px) {
   .cv__tagline { display: none; }
   .cv__ask { display: block; margin: var(--space-3) 0 0; }
-
-  /* the timeline as a strip: no names column (each lane's name sits above its
-     bars, on its own line), the years sharing the width, a panel of six squares */
-  .tl { --names: 0px; --year: calc(100cqi / var(--years, 7)); }
-  .tl__name { grid-column: 1 / -1; grid-row: var(--yp) / span 1; align-self: start; }
-  .tl__track { grid-row: var(--yp) / span var(--rp); }
-  .tl__track li { top: calc(var(--r, 1) * var(--row)); }   /* the first line is the lane's name */
-  .tl__track a { padding: 0.9em 0.5em; margin: -0.9em -0.5em; }   /* a finger-sized target */
-  .gap:has(+ .entry) { display: none; }
-
-  .entry__meta { --pad-y: max(var(--space-1), round(down, (var(--cell) - 2 * var(--rhythm)) / 2, var(--unit))); grid-column: 1 / -1; padding: var(--pad-y) var(--plate-pad); }   /* full width: the role and "where · when" centred in a square */
-  .entry__body { grid-column: 1 / -1; grid-row: 2; }
-  .entry__meta h3 { margin-top: 0; }
-  .entry__meta .entry__about { margin-top: var(--space-1); }
-  .row__title { -webkit-line-clamp: 3; }   /* the part that says what was made is often the end */
-
-  /* a row: the mockup in the same 2 x 1 slot as on a wide screen, the name with its years under it, the chevron */
-  .entry__row > summary { grid-template-columns: var(--thumb-w) minmax(0, 1fr) var(--cell); grid-template-rows: auto auto; column-gap: var(--space-3); align-content: center; }
-  .row__thumb { grid-row: 1 / span 2; padding: calc(var(--cell) * 0.08); }
-  .row__title { grid-column: 2; grid-row: 1; align-self: end; }
-  .row__date { grid-column: 2; grid-row: 2; align-self: start; }
-  .row__chevron { grid-column: 3; grid-row: 1 / span 2; place-self: center; }
-  .entry__row[open] > summary .row__title { grid-column: 1 / 3; padding-bottom: var(--space-1); }   /* its years follow right under it */
-  .entry__row[open] > summary .row__date { grid-column: 1 / 3; padding-left: var(--space-4); }
   .cv-section h2 { grid-column: 1 / span 4; }
-  .tl-head h2 { grid-column: 1 / -1; }   /* nothing beside it: one line even at 320px */
-  .cv-intro .contact [data-print] { grid-column: span 3; }   /* room for its label on one line */
+}
+
+@media (max-width: 480px) {
+  .row__title { font-size: var(--text-sm); }
+  /* the arrow is only a cue on a row that is all link: its width goes to the words */
+  .entry__row .row__go { width: 2rem; height: 2rem; }
+}
+
+/* 320px: every pixel of the frame is needed. The contacts stay on one line
+   (a second one costs the header two squares) */
+@media (max-width: 360px) {
+  .cv-intro .contact { gap: var(--space-1); }
+  .cv-intro .contact .btn { padding-inline: var(--space-2); }
 }
 
 /* ------------------------------------------------------------------
-   Rows open and close smoothly: their height, and their contents'
-   fade; the details' about and tags fade in (none with "reduce
-   motion", or in a browser without ::details-content, where they
-   open at once). Opening many at once (Expand all, printing) skips it
-   (.is-bulk, cv.js), so the page can be measured straight away.
-   ------------------------------------------------------------------ */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (interpolate-size: allow-keywords) {
-    .entry__rows { interpolate-size: allow-keywords; }
-    .entry__row::details-content {
-      block-size: 0;
-      opacity: 0;
-      overflow-y: clip;
-      transition: block-size var(--dur-open) var(--ease-out), opacity var(--dur-open) var(--ease-out), content-visibility var(--dur-open) allow-discrete;
-    }
-    .entry__row[open]::details-content { block-size: auto; opacity: 1; }
-    .is-bulk .entry__row::details-content { transition: none; }
-  }
-  .entry__meta :is(.entry__date, .entry__roles, .entry__about, .tools) { transition: opacity var(--dur-open) var(--ease-out), display var(--dur-open) allow-discrete; }
-  @starting-style { .entry__meta :is(.entry__date, .entry__roles, .entry__about, .tools) { opacity: 0; } }
-}
-
-/* ------------------------------------------------------------------
-   Reel: THE one way images scroll sideways (CV, case studies, phones
+   Reel: THE one way images scroll sideways (case studies, phones
    or not). One frame (padding, lighter than the mat, the mat's edge),
    always 5 squares tall, holding a row of images that scrolls sideways.
    Each image is the frame's inner height, at its own width. Previous
@@ -1552,7 +1333,7 @@ html:not(.js) .cv-section__all { display: none; }
    can re-snap to a later image while images load, opening a reel
    part-scrolled. */
 .sheet.reel {
-  --reel-h: 5;                                          /* squares tall; CV reels without phones are shorter, below */
+  --reel-h: 5;                                          /* squares tall */
   --h: var(--reel-h);
   --pad: round(nearest, calc(var(--cell) * 0.4), var(--unit));   /* wider than other frames; whole units, so captions beside the images sit on the grid */
   --reel-extra: 0px;                                    /* set by snap.js: takes up what snapping the container to the grid leaves over */
@@ -1562,7 +1343,6 @@ html:not(.js) .cv-section__all { display: none; }
   background: var(--surface);                           /* the mat's green, like every frame */
   box-shadow: inset 0 0 0 var(--stroke-hair) var(--rule);   /* its edge is the hairline, not a recess */
 }
-.entry .sheet.reel:not(:has(.phone-frame)) { --reel-h: 4; }   /* flat artwork needs less height than phone screens */
 .prose .sheet.reel { margin: var(--space-5) 0 0; }
 .reel__track {
   position: relative;       /* its images' offsetParent (reels.js) */
@@ -1778,7 +1558,7 @@ figcaption .label { display: inline; margin-right: 0.4em; }
   .tool:hover { rotate: calc(var(--rot, 0deg) + 5deg); }
 }
 
-/* Handwritten notes: each belongs to one image (inside its frame) and
+/* Margin notes: each belongs to one image (inside its frame) and
    only appears while that image, or the card or figure holding it, is
    hovered or focused. .note--below / .note--right move it. */
 .note {
@@ -1789,7 +1569,7 @@ figcaption .label { display: inline; margin-right: 0.4em; }
   margin: 0;
   translate: 12% -105%;
   rotate: var(--rot, -4deg);
-  font: 400 var(--text-hand)/var(--lh-display) var(--f-hand);
+  font: 400 var(--text-sm)/var(--lh-small) var(--f-body);
   color: var(--text);
   white-space: nowrap;
   pointer-events: none;
@@ -1810,35 +1590,45 @@ figcaption .label { display: inline; margin-right: 0.4em; }
 .skip:focus { left: var(--space-4); top: var(--space-4); background: var(--mat); color: var(--text); padding: var(--space-2); z-index: 2; }
 
 /* ------------------------------------------------------------------
-   Footer (partials/footer.njk): the ask,
-   the email large, then links and the CV. Every page ends with it; the
-   Contact key jumps here.
+   Footer (partials/footer.njk): a mat frame the content's width (so a
+   square of mat shows round it) and three squares tall: the ask, the
+   email large, then the links and copyright, each in its own square.
+   Every page ends with it; the "Say hi!" key jumps here.
    ------------------------------------------------------------------ */
-.foot { padding-block: calc(var(--sheet-pad) * 3) calc(var(--sheet-pad) * 2); }
-.foot__ask { margin: 0; font-size: var(--text-md); }
+.sheet.foot { display: grid; grid-template: repeat(3, var(--cell)) / minmax(0, 1fr); grid-row: span 3; padding: 0 var(--plate-pad); }
+.foot__ask { align-self: end; margin: 0; font-size: var(--text-md); }
+.foot__contact { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .foot__mail {
-  display: inline-block;
-  margin-top: var(--space-1);
-  padding-block: var(--space-2);    /* a 44px tap target at the smallest size */
-  font-size: clamp(var(--text-xl), 5cqi, var(--text-2xl));
-  line-height: var(--lh-display);
+  min-width: 0;
+  /* as large as the type scale, the frame's width (--all squares) and its one square of height allow */
+  font-size: min(var(--text-2xl), calc(var(--cell) * var(--all) * 0.08), calc(var(--cell) * 0.75));
+  line-height: max(var(--tap), 1.15em);   /* never less than a tap target */
   letter-spacing: var(--track-tight);
   color: var(--text);
   overflow-wrap: anywhere;
 }
+.foot__base { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); font-size: var(--text-sm); }
+.foot__base .icon-links { flex: none; flex-wrap: nowrap; }
 @media (max-width: 720px) {
-  .foot__mail { font-size: var(--text-2xl); }
-}
-.foot__base {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-1) var(--space-5);
-  margin-top: calc(var(--sheet-pad) * 3);
-  font-size: var(--text-sm);
+  .sheet.foot { padding-inline: var(--space-2); }
+  .foot__contact, .foot__base, .foot__base .icon-links { gap: var(--space-2); }   /* 320px: every pixel of the frame is needed */
+  .foot__ask { font-size: var(--text-sm); line-height: var(--lh-small); }   /* two lines in one square */
 }
 .foot__copy { color: var(--text-2); }
+
+/* Copy button (copy.js): an icon button; its icon turns to a tick and a word shows over it for a moment.
+   The word sits out of the flow, so nothing moves when it comes and goes. */
+.copy { position: relative; flex: none; }
+.copy__btn { display: grid; place-items: center; height: var(--tap); padding: 0; background: transparent; cursor: pointer; }
+.copy__btn .copy__check, .copy.is-copied .copy__icon { display: none; }
+.copy.is-copied .copy__check { display: block; }
+.copy__note {
+  position: absolute; right: 0; bottom: calc(100% + var(--space-2));   /* from the button's right edge: never off the screen */
+  padding: var(--space-1) var(--space-2); white-space: nowrap; pointer-events: none;
+  font-size: var(--text-sm); line-height: var(--lh-small);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule), var(--lift-2);
+}
+.copy__note:empty { padding: 0; box-shadow: none; }   /* not display: none: a status region must be there to be heard */
 
 /* ------------------------------------------------------------------
    Reading bar (case studies, phones only): a
@@ -1916,6 +1706,14 @@ figcaption .label { display: inline; margin-right: 0.4em; }
 .toc-sheet a { display: flex; align-items: center; min-height: var(--tap); color: var(--text-2); text-decoration: none; box-shadow: var(--hairline-bottom); }
 .toc-sheet a[aria-current] { color: var(--text); font-weight: 600; }
 
+/* Up key (top.js): the reading bar's arrow, on its own in the bottom right corner of the screen. */
+.to-top.page-top {
+  position: fixed; z-index: 9;
+  right: var(--space-4); bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  width: calc(var(--tap) + var(--space-2)); height: calc(var(--tap) + var(--space-2));
+}
+@media (max-width: 720px) { body:has(.reading-bar) .page-top { display: none; } }   /* the bar has its own */
+
 /* ------------------------------------------------------------------
    Case study content: what the project markdown is written with.
    Text runs no wider than --measure; spreads, tables and dashboards
@@ -1992,7 +1790,7 @@ figcaption .label { display: inline; margin-right: 0.4em; }
 .callout {
   position: absolute; left: var(--x); top: var(--y); width: var(--w); padding: 0.35em 0.55em 0.45em;
   rotate: var(--rot, 0deg); background: var(--brand-light); color: var(--brand-black);
-  font: 400 clamp(0.9rem, 4.6cqi, 1.5rem)/1.05 var(--f-hand); text-wrap: balance;
+  font: 400 clamp(0.6875rem, 3.2cqi, 1rem)/1.25 var(--f-body); text-wrap: balance;
   box-shadow: var(--lift-2); pointer-events: none;
 }
 @media (max-width: 720px) {
@@ -2030,6 +1828,31 @@ figcaption .label { display: inline; margin-right: 0.4em; }
   .prose .spread-reel > .spread-grid img { width: auto; height: 100%; max-width: none; margin: 0; object-fit: contain; }
 }
 @media (min-width: 721px) { .spread-reel .reel__btn { display: none; } }
+
+/* Publication pages (gallery: true in the front matter): every picture lies in its own mat frame, as on
+   the Lab. A frame is as wide as its columns (each a square) and snap.js makes it whole squares tall
+   (--fh), the nearest to the picture's own shape; the picture is contained in what that leaves.
+   Frames in a collage share their lines; collages are a square apart. An annotated page's frame is
+   its figure, so the drawn lines stay on the picture (--py: what makes the figure whole squares).
+   .spread-grid--even, for a collage laid out in full rows: each row's frames are one height (snap.js). */
+.study--gallery .prose { padding-block: 0; }   /* its own padding would start every frame part-way down a square */
+.study--gallery .spread-grid, .study--gallery .spread-grid > .stack { gap: 0; }
+.study--gallery .spread-grid img, .study--gallery .annotated { box-sizing: border-box; background: var(--mat); box-shadow: inset 1px 1px 0 var(--rule), 1px 1px 0 var(--rule); }
+.study--gallery .spread-grid img { width: 100%; height: var(--fh, auto); margin-inline: 0; padding: var(--pad); object-fit: contain; filter: none; }
+.study--gallery .spread-grid .annotated { padding: var(--py, var(--pad)) var(--pad); }
+.study--gallery .spread-grid .annotated img { height: auto; padding: 0; background: none; box-shadow: none; }   /* not "> img": the build wraps it in <picture> */
+.study--gallery .annotated__lines { top: var(--py, var(--pad)); left: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--py, var(--pad))); }
+.study--gallery .prose > :is(.spread-grid, .spread-reel):first-child { margin-top: 0; }
+/* On a phone a collage is one frame, its pictures swiped through inside it */
+@media (max-width: 720px) {
+  .study--gallery .prose .spread-reel { margin-top: var(--cell); background: var(--mat); box-shadow: inset 1px 1px 0 var(--rule), 1px 1px 0 var(--rule); }
+  .study--gallery .spread-reel + .article-body > .chapter:first-child { margin-top: var(--cell); }
+  /* one whole picture to a swipe, in a stack or not */
+  .study--gallery .spread-reel > .spread-grid { scroll-padding-inline: var(--space-4); }
+  .study--gallery .spread-reel .stack { display: contents; }
+  .study--gallery .spread-reel > .spread-grid picture { flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; }
+  .study--gallery .prose .spread-reel > .spread-grid img { width: 100%; padding: 0; background: none; box-shadow: none; filter: drop-shadow(var(--lift-1)); }
+}
 
 /* Tables: the build wraps each in .table-scroll (.eleventy.js), which
    scrolls sideways when the table is wider than the column. On a phone, a
@@ -2362,13 +2185,6 @@ a.face__link .face__name { text-decoration: underline; text-decoration-thickness
 /* A journey told sprint by sprint (case studies): a strip of the stages to jump along, then for
    each stage its label, a one-line claim, its pictures, a milestone and a challenge side by side,
    and the full notes in a fold (closed on a phone). */
-/* The sprint timeline reuses the resume's chart (.tl, "Career timeline"): the same grid, bars and labels,
-   twelve units to a column (here a month). In the article it sits in a panel, and the article's own text
-   rules must not reach into it. */
-.prose .tl-figure { margin: var(--space-5) 0 0; padding: var(--space-4) var(--plate-pad) var(--space-2); }
-.prose .tl__name, .prose .tl__year { margin: 0; }
-.prose .tl__track li { margin: 0; }
-.prose .tl-caption { margin-top: var(--space-2); color: var(--text-2); }
 .prose .sprint-strip { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: var(--space-2) var(--space-4); }
 .prose .sprint-strip li { margin: 0; padding-top: var(--space-2); }
 .prose .sprint-strip a { color: var(--text); }
@@ -2469,7 +2285,7 @@ a.face__link .face__name { text-decoration: underline; text-decoration-thickness
    short slice with a long note doesn't open a gap in the screen */
 .annot__note {
   position: relative; grid-row: 1; display: flex; align-items: center; height: 0; max-width: min(100%, 15rem); margin: 0;
-  font: 400 var(--text-hand)/var(--lh-display) var(--f-hand); color: var(--text); text-wrap: balance;
+  font: 400 var(--text-sm)/var(--lh-small) var(--f-body); color: var(--text); text-wrap: balance;
 }
 .annot__note::after { content: ""; position: absolute; top: 50%; width: 32px; height: 1.5px; background: var(--text-2); }   /* the leader, from the note to its slice */
 .annot__region--l .annot__note { grid-column: 1; justify-self: end; padding-right: 40px; text-align: right; rotate: -2deg; }
@@ -2577,8 +2393,7 @@ a.face__link .face__name { text-decoration: underline; text-decoration-thickness
   .annot[data-pinned] [data-pin].is-open { z-index: 20; }   /* an open tip lies over the slices below it, and their pins */
 
   /* A paper dot with an ink ring, like a sticker on the screen: light against the mat, ringed
-     dark so it parts from the white of a slice. Its number is handwritten, as the notes are on
-     a wide screen. It straddles the phone's edge (centred on the 6px bezel), so half of it is
+     dark so it parts from the white of a slice. It straddles the phone's edge (centred on the 6px bezel), so half of it is
      in the margin and it covers only 5px of the slice. */
   .annot[data-pinned] .pin {
     --size: 28px;
@@ -2587,7 +2402,7 @@ a.face__link .face__name { text-decoration: underline; text-decoration-thickness
     width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0; padding: 0;
     border: 0; border-radius: 50%;
     background: var(--paper); color: var(--ink);
-    font: 400 1.25rem/1 var(--f-hand);
+    font: 500 var(--text-sm)/1 var(--f-body);
     box-shadow: 0 0 0 2px var(--mat), var(--lift-1);
     cursor: pointer;
     transition: scale var(--dur-fast), background-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
@@ -2625,14 +2440,14 @@ a.face__link .face__name { text-decoration: underline; text-decoration-thickness
 /* ------------------------------------------------------------------
    Motion between and within pages (none with "reduce motion")
 
-   Changing page: the mat and the keys stay where they are; only the
-   sheet of content slides, the old one off to one side and the new
-   one in from the other, with a slight turn, like a sheet of paper
-   being swapped on the mat. Going "on" (Home, a project, CV, Lab, in
-   the keys' order) slides left; going back slides right. The
-   direction, and where the old sheet was scrolled to, are set by the
-   script in layouts/base.njk. A browser without cross-page view
-   transitions (Firefox, for now) just loads the page.
+   Changing page (arrive.js, the same for every page), as on a real cutting
+   mat: what is on it slides off, the bare mat moves to where the new page
+   has it (lower on the homepage, under the header), and the new page's
+   things slide on once it is ready. The sheet goes left and the next comes
+   from the right going on, the other way going back; each tool goes to the
+   side it hangs over; the home header lifts away upward. The keys stay.
+   A browser without cross-page view transitions (Firefox, for now) just
+   loads the page.
 
    Within a page: blocks fade in where they are as they scroll into
    view; CV cards also rise a little. CSS only, tied to scrolling, so
@@ -2641,41 +2456,76 @@ a.face__link .face__name { text-decoration: underline; text-decoration-thickness
 @view-transition { navigation: auto; }
 .keys { view-transition-name: keys; }
 .mat__content { view-transition-name: sheet; }
+.home-hero { view-transition-name: hero; }
+/* The stand-in that moves between pages (arrive.js): a bare mat, under the real one in the page itself,
+   so it is never seen there. The leaving page takes the real one's paint off while it is pictured. */
+/* isolate: without it the stand-in (z -1) lies behind the page's own background, and the mat blinked
+   out on the leaving page until the next one was ready */
+.desk { position: relative; isolation: isolate; }
+.mat.mat-stage { position: absolute; left: 0; right: 0; z-index: -1; view-transition-name: mat; pointer-events: none; }
+.mat-moving .mat:not(.mat-stage) { background: none; box-shadow: none; }
+.mat-moving .mat:not(.mat-stage)::before, .mat-moving .mat:not(.mat-stage)::after { display: none; }
+.mat-moving .page-top { visibility: hidden; }   /* or it lingers over the next page */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* the old sheet is shown where it was read (--vt-from: how far it was
-     scrolled), not from its top; transform, so the slide (translate) adds to it */
-  ::view-transition-group(sheet) { animation: none; }
-  ::view-transition-old(sheet) { transform: translateY(var(--vt-from, 0px)); animation: sheet-off-left var(--dur-page) var(--ease-in-out) both; }
-  ::view-transition-new(sheet) { animation: sheet-on-right var(--dur-page) var(--ease-in-out) both; }
-  html:active-view-transition-type(back)::view-transition-old(sheet) { animation-name: sheet-off-right; }
-  html:active-view-transition-type(back)::view-transition-new(sheet) { animation-name: sheet-on-left; }
-  ::view-transition-group(keys) { animation-duration: var(--dur-page); }
+  :root {
+    --vt-out: 0.25s; --vt-gap: 0.15s; --vt-move: 0.4s; --vt-in: 0.35s;   /* the mat sets off after --vt-gap, as the last things clear */
+    --vt-land: calc(var(--vt-gap) + var(--vt-move));
+    --vt-side: -100vw; --vt-turn: -1.5deg;
+  }
+  html:active-view-transition-type(back) { --vt-side: 100vw; --vt-turn: 1.5deg; }
+  html:active-view-transition-type(still) { --vt-move: 0s; --vt-land: var(--vt-out); }
+
+  /* the desk stays as it was: the new page's own is the same, and would show its mat early */
+  ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) { display: none; }
+  /* back to front: desk, mat, whatever lies on it, keys */
+  ::view-transition-group(*) { z-index: 1; }
+  ::view-transition-group(root) { z-index: -1; }
+  ::view-transition-group(mat) { z-index: 0; animation-duration: var(--vt-move); animation-delay: var(--vt-gap); animation-timing-function: var(--ease-in-out); animation-fill-mode: both; }
+  ::view-transition-group(keys) { z-index: 10; animation-duration: var(--vt-move); animation-delay: var(--vt-gap); animation-fill-mode: both; }
+  ::view-transition-old(mat) { display: none; }   /* one picture of it: the two are alike */
+  ::view-transition-new(mat) { animation: none; mix-blend-mode: normal; }
+
+  /* off */
+  ::view-transition-old(sheet-out) { transform-origin: 50% var(--vt-eye-out, 0px); animation: vt-sheet-off var(--vt-out) cubic-bezier(0.5, 0, 0.9, 0.5) both, vt-fade-off var(--vt-out) linear both; }
+  ::view-transition-old(hero-out) { animation: vt-lift-off var(--vt-out) cubic-bezier(0.5, 0, 0.9, 0.5) both, vt-fade-off var(--vt-out) linear both; }
+  ::view-transition-old(*.tool-out) { animation: vt-tool-off var(--vt-out) cubic-bezier(0.5, 0, 0.9, 0.5) both, vt-fade-off var(--vt-out) linear both; }
+  /* on: arrive.js holds these at their start until the page is ready */
+  ::view-transition-new(sheet) { transform-origin: 50% var(--vt-eye-in, 0px); animation: vt-sheet-on var(--vt-in) var(--ease-out) var(--vt-land) both, vt-fade-on var(--vt-in) linear var(--vt-land) both; }
+  ::view-transition-new(hero) { animation: vt-lift-on var(--vt-in) var(--ease-out) var(--vt-land) both, vt-fade-on var(--vt-in) linear var(--vt-land) both; }
+  ::view-transition-new(*.tool-in) { animation: vt-tool-on var(--vt-in) var(--ease-out) var(--vt-land) both, vt-fade-on var(--vt-in) linear var(--vt-land) both; }
+
+  ::view-transition-old(*.from-l), ::view-transition-new(*.from-l) { --vt-x: -50vw; }
+  ::view-transition-old(*.from-r), ::view-transition-new(*.from-r) { --vt-x: 50vw; }
+  ::view-transition-old(*.from-t), ::view-transition-new(*.from-t) { --vt-y: -100vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-@keyframes sheet-off-left  { to   { translate: -8% 0; rotate: -0.8deg; opacity: 0; } }
-@keyframes sheet-off-right { to   { translate: 8% 0;  rotate: 0.8deg;  opacity: 0; } }
-@keyframes sheet-on-right  { from { translate: 8% 0;  rotate: 0.8deg;  opacity: 0; } }
-@keyframes sheet-on-left   { from { translate: -8% 0; rotate: -0.8deg; opacity: 0; } }
+/* Fading starts once a thing is visibly on its way and is done before it gets far, so the eye isn't
+   led off the mat after it. Coming on, it is solid well before it settles. */
+@keyframes vt-fade-off { 0%, 30% { opacity: 1; } 90%, 100% { opacity: 0; } }
+@keyframes vt-fade-on  { 0% { opacity: 0; } 60%, 100% { opacity: 1; } }
+@keyframes vt-sheet-off { to   { translate: var(--vt-side) 0; rotate: var(--vt-turn); } }
+@keyframes vt-sheet-on  { from { translate: calc(var(--vt-side) * -1) 0; rotate: calc(var(--vt-turn) * -1); } }
+@keyframes vt-lift-off  { to   { translate: 0 -100vh; } }
+@keyframes vt-lift-on   { from { translate: 0 -100vh; } }
+@keyframes vt-tool-off  { to   { translate: var(--vt-x, 0px) var(--vt-y, 0px); } }
+@keyframes vt-tool-on   { from { translate: var(--vt-x, 0px) var(--vt-y, 0px); } }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .mat__content > :is(.sheet, .area):not(.entry) {
+    .mat__content > :is(.sheet, .area) {
       animation: appear linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 160px;
     }
-    .mat__content > .sheet.entry {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 200px;
-    }
   }
 }
 @keyframes appear { from { opacity: 0; } }
-@keyframes rise { from { opacity: 0; translate: 0 calc(var(--cell) * 0.3); } }
+/* what was on the first screen when the page slid in does not then fade in again (arrive.js) */
+html .mat__content > :is(.sheet, .area).is-there { animation: none; }
 
 /* ------------------------------------------------------------------
    Grid overlay: add ?grid to any address. Draws the unit (faint), the
@@ -2748,12 +2598,9 @@ a.face__link .face__name { text-decoration: underline; text-decoration-thickness
 .home-hero__sub { width: max-content; max-width: none; margin: 2rem auto 0; position: relative; color: var(--text-2); font-size: min(var(--text-sm), calc(var(--grid-w) / 23.5)); line-height: var(--lh-small); text-align: right; white-space: nowrap; }
 .home-hero__photos { display: flex; justify-content: center; gap: var(--space-4); margin-top: 4rem; }
 /* a print: the photo with its caption written under it, a little lighter than the desk */
-.home-hero__photos .frame--polaroid { width: calc(var(--grid-w) * 0.208); padding: var(--space-2) var(--space-2) 0; --edge: var(--lift-2); }   /* in pixels: a % padding would be a share of the whole header's width */
-.home-hero__photos .frame--polaroid img { aspect-ratio: 19 / 18; height: auto; object-fit: fill; }
-.home-hero__photos .frame--polaroid figcaption { padding: var(--space-3) var(--space-2) var(--space-4); font-size: 1.0625rem; line-height: 1.25; }
+.home-hero__photos .frame--polaroid { flex: none; --edge: var(--lift-2); }
 @media (max-width: 720px) {
-  /* Three prints in one row that scrolls sideways, each the same fixed size (a little smaller than on a desktop, 176px) rather than a
-     third of the screen, so a caption wraps the same way on every phone and is never squeezed. The row runs to the screen's edges
+  /* The prints are a carousel (below, "Carousel"). Without scripts they are this: one row that scrolls sideways. The row runs to the screen's edges
      (--bleed is the desk's side padding); its first print lines up with the grid and the next shows beside it, the sign that there
      is more. On a wide phone all three fit and the row stays centred, with nothing to scroll. */
   .home-hero__photos {
@@ -2770,8 +2617,62 @@ a.face__link .face__name { text-decoration: underline; text-decoration-thickness
   .home-hero__photos::-webkit-scrollbar { display: none; }
   .home-hero__photos > :first-child { margin-left: auto; }    /* auto margins centre the row when it fits, and let it scroll from its start when it doesn't */
   .home-hero__photos > :last-child { margin-right: auto; }
-  .home-hero__photos .frame--polaroid { flex: none; width: 11rem; padding: var(--space-2) var(--space-2) 0; grid-template-rows: auto 1fr; scroll-snap-align: start; }   /* 1fr under the photo: the prints are one height, and a caption's spare room goes below the text, not into the picture */
-  .home-hero__photos .frame--polaroid figcaption { font-size: 0.9375rem; padding: var(--space-3) var(--space-2) var(--space-4); text-wrap: balance; }
+  .home-hero__photos .frame--polaroid { scroll-snap-align: start; }
+}
+
+/* The home header arrives, once a visit (.hero-arrives, set in partials/home-hero.njk): the line settles, the
+   sentence follows, then the three prints are laid down one after another. Under 0.9s in all, and nothing
+   waits for it. Each animation has only a "from" and fills backwards, so what is at rest is the page as
+   styled above: no motion, no script or print leaves anything hidden. The line moves but doesn't fade:
+   it is the largest thing on the screen, and invisible text isn't counted as painted. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hero-arrives .home-hero__line { animation: hero-settle var(--dur-reveal) var(--ease-out) backwards; }
+  .hero-arrives .home-hero__sub { animation: rw-in var(--dur-reveal) var(--ease-out) 0.12s backwards; }
+  .hero-arrives .home-hero__photos > figure { --tilt: -3deg; animation: hero-print var(--dur-page) var(--ease-out) 0.22s backwards; }
+  .hero-arrives .home-hero__photos > :nth-child(2) { --tilt: 2.5deg; animation-delay: 0.31s; }
+  .hero-arrives .home-hero__photos > :nth-child(3) { --tilt: -2deg; animation-delay: 0.4s; }
+  /* each photo starts developing as its print comes to rest (or when it arrives, if later) */
+  .develops .home-hero__photos img.is-in { animation-delay: 0.5s; }
+  .develops .home-hero__photos > :nth-child(2) img.is-in { animation-delay: 0.65s; }
+  .develops .home-hero__photos > :nth-child(3) img.is-in { animation-delay: 0.8s; }
+}
+@keyframes hero-settle { from { translate: 0 12px; } }
+@keyframes hero-print { from { opacity: 0; translate: 0 -12px; rotate: var(--tilt); scale: 1.04; } }
+
+/* ------------------------------------------------------------------
+   Carousel ([data-carousel], carousel.js): on a phone, the items are
+   stacked in one place. The front one is full size; its neighbours are
+   smaller, dimmer and behind, showing on either side; the buttons are
+   below. The "before the script" rules draw the starting arrangement
+   (first in front, second right, last left) and the room for the
+   buttons is kept from the start, so nothing shifts when it arrives.
+   Needs html.js: without scripts the container keeps its own layout.
+   ------------------------------------------------------------------ */
+.carousel__nav { display: none; }
+@media (max-width: 720px) {
+  .js [data-carousel] {
+    position: relative; isolation: isolate;
+    display: grid; justify-content: center; justify-items: center;
+    overflow: visible; scroll-snap-type: none; touch-action: pan-y;
+    padding: var(--space-4) 0 calc(var(--tap) + var(--space-5));
+  }
+  .js [data-carousel] > :not(.carousel__nav, p) { grid-area: 1 / 1; margin: 0; z-index: 1; opacity: 0; pointer-events: none; }
+  /* before the script */
+  .js [data-carousel] > :not([data-pos]):first-child { z-index: 3; opacity: 1; }
+  .js [data-carousel] > :not([data-pos]):nth-child(2) { z-index: 2; opacity: 1; translate: 30% 0; scale: 0.8; filter: brightness(0.6); }
+  .js [data-carousel] > figure:not([data-pos]):last-of-type { z-index: 2; opacity: 1; translate: -30% 0; scale: 0.8; filter: brightness(0.6); }
+  /* after it */
+  .js [data-carousel] > [data-pos="0"] { z-index: 3; opacity: 1; pointer-events: auto; }
+  .js [data-carousel] > :is([data-pos="-1"], [data-pos="1"]) { z-index: 2; opacity: 1; pointer-events: auto; scale: 0.8; filter: brightness(0.6); cursor: pointer; }
+  .js [data-carousel] > [data-pos="-1"] { translate: -30% 0; }
+  .js [data-carousel] > [data-pos="1"] { translate: 30% 0; }
+  .js [data-carousel] > [data-pos="away"] { scale: 0.7; }
+  .js [data-carousel] > .carousel__nav { display: flex; gap: var(--space-3); position: absolute; left: 50%; bottom: var(--space-2); translate: -50% 0; z-index: 4; }
+  .carousel__btn { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+  .carousel__btn:active { background: var(--text); color: var(--mat); }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  .js [data-carousel] > [data-pos] { transition: translate var(--dur-page) var(--ease-in-out), scale var(--dur-page) var(--ease-in-out), filter var(--dur-page) var(--ease-in-out), opacity var(--dur-page) var(--ease-in-out); }
 }
 
 /* A section's title: a frame, like a case study's chapter head, on the mat's lines */
@@ -2847,48 +2748,81 @@ a.face__link .face__name { text-decoration: underline; text-decoration-thickness
   .work .card { min-height: max(calc(var(--cell) * 3), round(up, 10.75rem, var(--cell))); }
 }
 
-/* More work: the mockups lying on the mat. Pointing at one (or a first tap, or focus) opens a card with
-   what the project was (the same tip as the team's faces, tip.js); the card is the link, so clicking
-   it goes to the project. */
-.wall { list-style: none; margin: 0; }
+/* A mat frame: the mat's green with a hairline round it, on the squares (More work, Previous clients, the footer).
+   The top and left are drawn inside, the right and bottom just outside, on the next printed line, so
+   neighbours share one line and no box is a pixel over its squares. */
+.wall__item, .clients__set li, .sheet.foot { background: var(--mat); box-shadow: inset 1px 1px 0 var(--rule), 1px 1px 0 var(--rule); }
+
+/* More work: each mockup in its frame, as on the Lab: a thin margin of mat round the piece, frames three
+   squares tall and as wide as the piece's shape needs (index.njk), a square apart, so all the pieces are
+   one height. Grey until pointed at, focused or first tapped. Then a card opens with the tag and the title (the
+   same tip as the team's faces, tip.js); the card is the link, so clicking it goes to the project. */
+.wall { --h: 11; list-style: none; margin: 0; }   /* three rows of three, a square between */
 .wall__item {
   position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  grid-column: var(--x) / span var(--w); grid-row: var(--y) / span var(--h);
-  padding: calc(var(--cell) * 0.12); color: inherit; text-decoration: none;
+  grid-column: var(--x) / span var(--w); grid-row: var(--y) / span 3;
+  min-width: 0; min-height: 0; padding: var(--pad); color: inherit; text-decoration: none;
 }
-.wall__item img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(var(--lift-2)); transition: translate var(--dur) var(--ease); }
 .wall__item picture { display: block; min-width: 0; min-height: 0; }
+.wall__item img { display: block; width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) brightness(0.75) drop-shadow(var(--lift-2)); transition: filter var(--dur) var(--ease), translate var(--dur) var(--ease); }
 .wall__item:is(:hover, :focus-visible, .is-open) { z-index: 5; }
+.wall__item:is(:hover, :focus-visible, .is-open, .is-lit) img { filter: grayscale(0) brightness(1) drop-shadow(var(--lift-2)); }
 @media (prefers-reduced-motion: no-preference) { .wall__item:is(:hover, :focus-visible, .is-open) img { translate: 0 -4px; } }
 .wall__item:focus-visible { outline: var(--stroke-accent) solid var(--text); outline-offset: -4px; }
-.wall .tip { top: calc(100% - var(--cell) * 0.3); }   /* under the picture, not under the square */
+.wall .tip { top: calc(100% - var(--space-2)); }   /* over the frame's bottom edge */
 .wall__card { display: grid; gap: var(--space-1); width: 15rem; padding: var(--space-3) var(--space-4); text-align: left; white-space: normal; color: var(--text); }
 .wall__card .label { margin: 0; }
 .wall__card h3 { margin: var(--space-1) 0 0; font-size: var(--text-base); font-weight: 500; line-height: var(--lh-title); }
-.wall__card .cap__what { margin: var(--space-1) 0 0; color: var(--text-2); }
-.wall__card .go { position: absolute; right: var(--space-3); bottom: var(--space-3); }
-.wall__card { padding-right: calc(var(--space-4) + var(--go-size) + var(--space-2)); min-height: calc(var(--go-size) + var(--space-3) * 2); }
-.wall__item:hover .go, .wall__item:focus-visible .go { background: var(--text); border-color: var(--text); color: var(--mat); }
 @media (max-width: 720px) {
-  .wall__item { grid-column: auto / span 3; grid-row: auto / span 3; }
-  .wall__item:last-child:nth-child(odd) { grid-column: 2 / span 4; }
-  .wall__item:nth-child(odd) .tip { left: 0; translate: none; }   /* near the mat's edges the card opens inwards */
-  .wall__item:nth-child(even) .tip { left: auto; right: 0; translate: none; }
-  .wall__item:last-child:nth-child(odd) .tip { left: 50%; translate: -50% 0; }
+  .wall { --h: 12; }   /* six frames of two squares, one straight after another */
+  .wall__item { grid-column: 1 / span var(--pw); grid-row: var(--py) / span 2; padding: var(--space-2); }
+  .wall__item:nth-child(even) { grid-column: span var(--pw) / -1; }
+  /* Nothing to point with, so the tag and title are always there: no card to open, just the words on the
+     dark card of Selected projects, filling the squares beside the frame (left or right of it by turns). They are inside the link, so a tap on them opens it too.
+     --tip-shown tells tip.js not to spend the first tap on opening what is already open. */
+  .wall .wall__item .tip {
+    --tip-shown: 1;
+    top: 0; bottom: 0; left: 100%; translate: none; padding: 0;
+    width: calc(var(--cell) * (6 - var(--pw)));
+    display: grid;
+    background: var(--card);
+    opacity: 1; visibility: visible;
+  }
+  .wall .wall__item:nth-child(even) .tip { left: auto; right: 100%; }
+  .wall__card { width: auto; align-content: center; padding: 0 var(--space-3); background: none; box-shadow: none; }
+  .wall__card h3 { margin: 0; font-size: var(--text-sm); }
 }
 
-/* Previous clients: their marks, in the mat's light, centred in rows */
-.clients { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: center; gap: var(--space-5) calc(var(--cell) * 0.7); padding-inline: var(--cell); }
-.clients img { display: block; width: auto; height: var(--logo-h, 32px); max-width: 100%; opacity: 0.85; }
-@media (max-width: 720px) {
-  .clients { gap: var(--space-4) var(--space-5); padding-inline: var(--space-4); align-content: flex-start; }   /* from the top, not centred: logos taller than their box spilled upward and below it, and snap.js (which measures what scrolls below) sized the box short, so the next section sat too close */
-  .clients img { height: calc(var(--logo-h, 32px) * 0.7); }
+/* Previous clients: each mark in its own mat frame (above), one square tall and --span wide.
+   At rest (reduced motion, print) the frames wrap into rows, all in view. */
+.clients { position: relative; padding: 0; }
+.clients__track { display: flex; }
+.clients__set { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.clients__set li {
+  flex: none; display: grid; place-items: center;
+  width: calc(var(--cell) * var(--span)); height: var(--cell);
 }
+.clients__set picture { display: block; line-height: 0; }
+.clients img { display: block; width: auto; height: calc(var(--cell) * var(--k)); opacity: 0.85; }
+.clients__set--copy, .clients__pause, .clients__hit { display: none; }
+/* In motion: one row, moving left by exactly one list (half the track), so the loop's end is its
+   start. 2.5s a square is the speed on every screen, however many marks there are. It stops while
+   pointed at, and when pressed (or ticked from the keyboard) until pressed again. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .clients { clip-path: inset(0 -1px -1px 0); }   /* cut at the strip's sides, sparing the closing hairlines */
+  .clients__track { width: max-content; animation: clients-loop calc(var(--squares) * 2.5s) linear infinite; }
+  .clients__set { flex-wrap: nowrap; }
+  .clients__set--copy { display: flex; }
+  .clients__pause { display: block; }
+  .clients__hit { display: block; position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+  .clients__pause:focus-visible + .clients__hit { box-shadow: inset 0 0 0 var(--stroke-accent) var(--text); }
+  .clients__pause:checked ~ .clients__track { animation-play-state: paused; }
+}
+@media (hover: hover) { .clients:hover .clients__track { animation-play-state: paused; } }
+@keyframes clients-loop { to { translate: -50% 0; } }
 
 /* About: the portrait as a print, the words beside it */
-.about__print { --edge: var(--lift-2); grid-template-rows: auto auto; align-self: center; padding: var(--space-2) var(--space-2) 0; }   /* the photo is Figma's crop (19:18): shown whole */
-.about__print figcaption { padding: var(--space-3) var(--space-2) var(--space-4); font-size: 1.0625rem; line-height: 1.25; }
-.about__print img { aspect-ratio: 19 / 18; height: auto; object-fit: fill; }
+.about__print { --edge: var(--lift-2); place-self: center; }
 .about__bio { display: grid; align-content: center; gap: var(--space-3); }
 .about__bio .label { margin: 0; }
 .about__bio h2 { margin: 0; font-size: var(--text-xl); font-weight: 500; }

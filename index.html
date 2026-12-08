@@ -12,6 +12,7 @@
   <!-- Self-hosted fonts: preload the face every page renders first -->
   <link rel="preload" href="/assets/fonts/inter-latin-variable-normal.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="preload" href="/assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="preload" href="/assets/fonts/fraunces-italic-opsz.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="stylesheet" href="/assets/css/style.css">
 
   <title>Azadi Gathui</title>
@@ -29,32 +30,29 @@
   <script src="/assets/js/snap.js" defer=""></script>
   <script src="/assets/js/tools.js" defer=""></script>
   <script src="/assets/js/protect.js" defer=""></script>
+  <script src="/assets/js/copy.js" defer=""></script>
+  <script src="/assets/js/top.js" defer=""></script>
   <script src="/assets/js/tip.js" defer=""></script>
-  <script>document.documentElement.classList.add("js")</script><script>
+  <script src="/assets/js/carousel.js" defer=""></script>
+  <script>document.documentElement.classList.add("js")</script>
+  <script>
+    try {
+      if (!sessionStorage.getItem("hero-seen")) {
+        document.documentElement.classList.add("develops");
+        const arrived = (e) => { if (e.target.closest?.(".frame--polaroid")) e.target.classList.add("is-in"); };
+        document.addEventListener("load", arrived, true);
+        document.addEventListener("error", arrived, true);   // a photo that fails shows its description
+      }
+    } catch {}
+  </script><script>
     addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => {
       document.documentElement.classList.add("late");
       document.querySelectorAll(".tool__photo").forEach((img) => { img.loading = "eager"; });
-      document.head.append(Object.assign(document.createElement("style"), { textContent: '@font-face { font-family: "Caveat"; src: url("/assets/fonts/caveat-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }' }));
     }, { timeout: 2000 }));
   </script>
   <script>if (/[?&]grid\b/.test(location.search)) document.head.append(Object.assign(document.createElement("script"), { src: "/assets/js/grid.js" }))</script>
-  <script>
-    (() => {
-      const rank = (url) => {
-        const path = new URL(url).pathname;
-        return path === "/" ? 0 : path.startsWith("/projects/") ? 1 : path.startsWith("/resume") ? 2 : 3;
-      };
-      addEventListener("pageswap", (e) => {
-        if (e.viewTransition) sessionStorage.setItem("sheet-scroll", String(scrollY));
-      });
-      addEventListener("pagereveal", (e) => {
-        if (!e.viewTransition) return;
-        const from = window.navigation?.activation?.from?.url;
-        if (from) e.viewTransition.types.add(rank(location.href) < rank(from) ? "back" : "forward");
-        document.documentElement.style.setProperty("--vt-from", `-${sessionStorage.getItem("sheet-scroll") || 0}px`);
-      });
-    })();
-  </script>
+  <link rel="expect" href="#contact" blocking="render">
+  <script src="/assets/js/arrive.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -62,7 +60,7 @@
     
 <nav class="keys" aria-label="Main">
   <a class="key" href="/" style="--k: 1; --kw: 2; --ks: 1" aria-current="page"><span>Azadi<br>Gathui</span></a>
-  <a class="key key--icon" href="#contact" style="--k: 12; --ks: 4"><span>Contact</span><svg class="key__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"></rect><path d="m3.5 7 8.5 6.5L20.5 7"></path></svg></a>
+  <a class="key key--icon" href="#contact" style="--k: 12; --ks: 4"><span>Say<br>hi!</span><svg class="key__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"></rect><path d="m3.5 7 8.5 6.5L20.5 7"></path></svg></a>
   <a class="key key--icon" href="/resume/" style="--k: 13; --ks: 5"><span>CV</span><svg class="key__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h8L19 7.5V21H6.5z"></path><path d="M14.5 3v4.5H19M9.5 12h6M9.5 15.5h6M9.5 8.5h2"></path></svg></a>
   <a class="key key--icon" href="/lab/" style="--k: 14; --ks: 6"><span>Lab</span><svg class="key__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6.2L5 18.4A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.6L13.5 9.2V3"></path><path d="M7.4 15h9.2"></path></svg></a>
 </nav>
@@ -82,12 +80,20 @@
     addEventListener("DOMContentLoaded", update);
   })();
 </script>
+<script>
+  try {
+    if (!sessionStorage.getItem("hero-seen")) {
+      document.documentElement.classList.add("hero-arrives");
+      sessionStorage.setItem("hero-seen", "1");
+    }
+  } catch {}
+</script>
 <header class="home-hero"><h1 class="home-hero__line"><span class="home-hero__ink" aria-hidden="true">Researcher,<br>Analyst &amp; Designer</span><span>Researcher,<br>Analyst &amp; Designer</span></h1>
   <p class="home-hero__sub">If it challenges assumptions,<br>connects disciplines &amp; helps humans live better,<br>I'm probably already thinking about it :)</p>
-  <div class="home-hero__photos">
-    <figure class="frame frame--polaroid"><picture><source type="image/avif" srcset="/img/-sslAi1Hy4-400.avif 400w, /img/-sslAi1Hy4-570.avif 570w" sizes="(max-width: 720px) 40vw, 210px"><img loading="eager" decoding="async" src="/img/-sslAi1Hy4-400.webp" alt="People sitting on benches under trees in a focus group discussion" width="570" height="540" srcset="/img/-sslAi1Hy4-400.webp 400w, /img/-sslAi1Hy4-570.webp 570w" sizes="(max-width: 720px) 40vw, 210px"></picture><figcaption>Focus group discussions at a partner hospital.</figcaption></figure>
-    <figure class="frame frame--polaroid"><picture><source type="image/avif" srcset="/img/mN207nnrTA-400.avif 400w, /img/mN207nnrTA-570.avif 570w" sizes="(max-width: 720px) 40vw, 210px"><img loading="eager" decoding="async" src="/img/mN207nnrTA-400.webp" alt="A room of people standing around a table beside a screen at an event" width="570" height="540" srcset="/img/mN207nnrTA-400.webp 400w, /img/mN207nnrTA-570.webp 570w" sizes="(max-width: 720px) 40vw, 210px"></picture><figcaption>At the IDEO launch of the Financial Confidence Playbook.</figcaption></figure>
-    <figure class="frame frame--polaroid"><picture><source type="image/avif" srcset="/img/X6djxQUVuK-400.avif 400w, /img/X6djxQUVuK-570.avif 570w" sizes="(max-width: 720px) 40vw, 210px"><img loading="eager" decoding="async" src="/img/X6djxQUVuK-400.webp" alt="A woman in a denim jacket holding a green swatch book in front of a wall of paint colour cards" width="570" height="540" srcset="/img/X6djxQUVuK-400.webp 400w, /img/X6djxQUVuK-570.webp 570w" sizes="(max-width: 720px) 40vw, 210px"></picture><figcaption>At Crown Paints trying to match the green in my hands.</figcaption></figure>
+  <div class="home-hero__photos" data-carousel="Photos">
+    <figure class="frame frame--polaroid"><picture><source type="image/avif" srcset="/img/-sslAi1Hy4-400.avif 400w, /img/-sslAi1Hy4-570.avif 570w" sizes="(max-width: 720px) 40vw, 210px"><img loading="eager" decoding="async" src="/img/-sslAi1Hy4-400.webp" alt="People sitting on benches under trees in a focus group discussion" fetchpriority="high" width="570" height="540" srcset="/img/-sslAi1Hy4-400.webp 400w, /img/-sslAi1Hy4-570.webp 570w" sizes="(max-width: 720px) 40vw, 210px"></picture><figcaption><span>Focus group discussions at a partner hospital.</span></figcaption></figure>
+    <figure class="frame frame--polaroid"><picture><source type="image/avif" srcset="/img/mN207nnrTA-400.avif 400w, /img/mN207nnrTA-570.avif 570w" sizes="(max-width: 720px) 40vw, 210px"><img loading="eager" decoding="async" src="/img/mN207nnrTA-400.webp" alt="A room of people standing around a table beside a screen at an event" width="570" height="540" srcset="/img/mN207nnrTA-400.webp 400w, /img/mN207nnrTA-570.webp 570w" sizes="(max-width: 720px) 40vw, 210px"></picture><figcaption><span>At the IDEO launch of the Financial Confidence Playbook.</span></figcaption></figure>
+    <figure class="frame frame--polaroid"><picture><source type="image/avif" srcset="/img/X6djxQUVuK-400.avif 400w, /img/X6djxQUVuK-570.avif 570w" sizes="(max-width: 720px) 40vw, 210px"><img loading="eager" decoding="async" src="/img/X6djxQUVuK-400.webp" alt="A woman in a denim jacket holding a green swatch book in front of a wall of paint colour cards" width="570" height="540" srcset="/img/X6djxQUVuK-400.webp 400w, /img/X6djxQUVuK-570.webp 570w" sizes="(max-width: 720px) 40vw, 210px"></picture><figcaption><span>At Crown Paints trying to match the green in my hands.</span></figcaption></figure>
   </div>
 </header>
 
@@ -107,42 +113,34 @@
      between the columns. The projects take the places in their order. -->
 <div class="sheet area work" data-snap="">
   <a class="card card--r" href="/projects/jireh-health/" style="--x: 1; --w: 5">
-    <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/wTyp8Jy3gn-400.avif 400w, /img/wTyp8Jy3gn-800.avif 800w, /img/wTyp8Jy3gn-1200.avif 1200w" sizes="(max-width: 720px) 112px, 640px"><img loading="lazy" decoding="async" src="/img/wTyp8Jy3gn-400.webp" alt="" style="object-position: 50% 30%" width="1200" height="800" srcset="/img/wTyp8Jy3gn-400.webp 400w, /img/wTyp8Jy3gn-800.webp 800w, /img/wTyp8Jy3gn-1200.webp 1200w" sizes="(max-width: 720px) 112px, 640px"></picture></div>
+    <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/wTyp8Jy3gn-400.avif 400w, /img/wTyp8Jy3gn-800.avif 800w, /img/wTyp8Jy3gn-1200.avif 1200w" sizes="(max-width: 720px) 112px, 640px"><img loading="lazy" decoding="async" src="/img/wTyp8Jy3gn-400.webp" alt="" style="background-color: rgb(24, 24, 24); object-position: 50% 30%" width="1200" height="800" srcset="/img/wTyp8Jy3gn-400.webp 400w, /img/wTyp8Jy3gn-800.webp 800w, /img/wTyp8Jy3gn-1200.webp 1200w" sizes="(max-width: 720px) 112px, 640px"></picture></div>
     <span class="card__art card__art--phone" style="--lift: -0.5"><span class="phone-frame"><picture><source type="image/avif" srcset="/img/rtzC21WT7l-400.avif 400w, /img/rtzC21WT7l-640.avif 640w" sizes="(max-width: 720px) 45vw, 260px"><img loading="lazy" decoding="async" src="/img/rtzC21WT7l-400.webp" alt="" width="640" height="1280" srcset="/img/rtzC21WT7l-400.webp 400w, /img/rtzC21WT7l-640.webp 640w" sizes="(max-width: 720px) 45vw, 260px"></picture></span></span>
     <div class="card__cap cap"><span class="label">Researcher + Designer</span>
   <div class="cap__body"><h3>Rewarding caregivers’ initiative with flexible financing.</h3></div>
   <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span></div>
   </a>
   <a class="card card--l" href="/projects/environmental-degradation-monitor/" style="--x: 8; --w: 5">
-    <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/WQbX5zXroA-400.avif 400w, /img/WQbX5zXroA-800.avif 800w, /img/WQbX5zXroA-1200.avif 1200w" sizes="(max-width: 720px) 112px, 640px"><img loading="lazy" decoding="async" src="/img/WQbX5zXroA-400.webp" alt="" style="object-position: 50% 50%" width="1200" height="675" srcset="/img/WQbX5zXroA-400.webp 400w, /img/WQbX5zXroA-800.webp 800w, /img/WQbX5zXroA-1200.webp 1200w" sizes="(max-width: 720px) 112px, 640px"></picture></div>
+    <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/WQbX5zXroA-400.avif 400w, /img/WQbX5zXroA-800.avif 800w, /img/WQbX5zXroA-1200.avif 1200w" sizes="(max-width: 720px) 112px, 640px"><img loading="lazy" decoding="async" src="/img/WQbX5zXroA-400.webp" alt="" style="background-color: rgb(24, 24, 8); object-position: 50% 50%" width="1200" height="675" srcset="/img/WQbX5zXroA-400.webp 400w, /img/WQbX5zXroA-800.webp 800w, /img/WQbX5zXroA-1200.webp 1200w" sizes="(max-width: 720px) 112px, 640px"></picture></div>
     <span class="card__art card__art--print"><picture><source type="image/avif" srcset="/img/pyfeX8ql-c-400.avif 400w, /img/pyfeX8ql-c-800.avif 800w" sizes="(max-width: 720px) 60vw, 420px"><img loading="lazy" decoding="async" src="/img/pyfeX8ql-c-400.webp" alt="" width="800" height="927" srcset="/img/pyfeX8ql-c-400.webp 400w, /img/pyfeX8ql-c-800.webp 800w" sizes="(max-width: 720px) 60vw, 420px"></picture></span>
     <div class="card__cap cap"><span class="label">Researcher + Analyst</span>
   <div class="cap__body"><h3>Measuring encroachment on Kenya&#39;s forests.</h3></div>
   <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span></div>
   </a>
   <a class="card card--r" href="/projects/leja-business-app/" style="--x: 1; --w: 5">
-    <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/H8lUiwEW0f-400.avif 400w, /img/H8lUiwEW0f-800.avif 800w, /img/H8lUiwEW0f-1200.avif 1200w" sizes="(max-width: 720px) 112px, 640px"><img loading="lazy" decoding="async" src="/img/H8lUiwEW0f-400.webp" alt="" style="object-position: 50% 30%" width="1200" height="803" srcset="/img/H8lUiwEW0f-400.webp 400w, /img/H8lUiwEW0f-800.webp 800w, /img/H8lUiwEW0f-1200.webp 1200w" sizes="(max-width: 720px) 112px, 640px"></picture></div>
+    <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/H8lUiwEW0f-400.avif 400w, /img/H8lUiwEW0f-800.avif 800w, /img/H8lUiwEW0f-1200.avif 1200w" sizes="(max-width: 720px) 112px, 640px"><img loading="lazy" decoding="async" src="/img/H8lUiwEW0f-400.webp" alt="" style="background-color: rgb(232, 232, 232); object-position: 50% 30%" width="1200" height="803" srcset="/img/H8lUiwEW0f-400.webp 400w, /img/H8lUiwEW0f-800.webp 800w, /img/H8lUiwEW0f-1200.webp 1200w" sizes="(max-width: 720px) 112px, 640px"></picture></div>
     <span class="card__art card__art--phone" style="--lift: -0.5"><span class="phone-frame"><picture><source type="image/avif" srcset="/img/4vwVPcm77u-400.avif 400w, /img/4vwVPcm77u-720.avif 720w" sizes="(max-width: 720px) 45vw, 260px"><img loading="lazy" decoding="async" src="/img/4vwVPcm77u-400.webp" alt="" width="720" height="1280" srcset="/img/4vwVPcm77u-400.webp 400w, /img/4vwVPcm77u-720.webp 720w" sizes="(max-width: 720px) 45vw, 260px"></picture></span></span>
     <div class="card__cap cap"><span class="label">Researcher + Designer</span>
   <div class="cap__body"><h3>Onboarding business owners for confidence, not just speed.</h3></div>
   <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span></div>
   </a>
   <a class="card card--l" href="/projects/iucn-dd-species/" style="--x: 8; --w: 5">
-    <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/aoZ77R69bQ-400.avif 400w, /img/aoZ77R69bQ-800.avif 800w, /img/aoZ77R69bQ-1200.avif 1200w" sizes="(max-width: 720px) 112px, 640px"><img loading="lazy" decoding="async" src="/img/aoZ77R69bQ-400.webp" alt="" style="object-position: 40% 54%" width="1200" height="1800" srcset="/img/aoZ77R69bQ-400.webp 400w, /img/aoZ77R69bQ-800.webp 800w, /img/aoZ77R69bQ-1200.webp 1200w" sizes="(max-width: 720px) 112px, 640px"></picture></div>
+    <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/aoZ77R69bQ-400.avif 400w, /img/aoZ77R69bQ-800.avif 800w, /img/aoZ77R69bQ-1200.avif 1200w" sizes="(max-width: 720px) 112px, 640px"><img loading="lazy" decoding="async" src="/img/aoZ77R69bQ-400.webp" alt="" style="background-color: rgb(8, 8, 8); object-position: 40% 54%" width="1200" height="1800" srcset="/img/aoZ77R69bQ-400.webp 400w, /img/aoZ77R69bQ-800.webp 800w, /img/aoZ77R69bQ-1200.webp 1200w" sizes="(max-width: 720px) 112px, 640px"></picture></div>
     <span class="card__art card__art--print"><picture><source type="image/avif" srcset="/img/dK3dF-1yya-238.avif" sizes="(max-width: 720px) 60vw, 420px"><img loading="lazy" decoding="async" src="/img/dK3dF-1yya-238.webp" alt="" width="238" height="480"></picture></span>
     <div class="card__cap cap"><span class="label">Researcher + Analyst</span>
   <div class="cap__body"><h3>Predicting threat status for Kenya&#39;s data-deficient species.</h3></div>
   <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span></div>
   </a>
 </div>
-<script>
-  // No hover on a touch screen: a cover takes its colour while its
-  // card is in the middle of the screen instead (.is-lit in style.css)
-  if (matchMedia("(hover: none)").matches && "IntersectionObserver" in window) {
-    const lit = new IntersectionObserver((seen) => seen.forEach((e) => e.target.classList.toggle("is-lit", e.isIntersecting)), { rootMargin: "-35% 0px -35% 0px" });
-    document.currentScript.previousElementSibling.querySelectorAll(".card").forEach((card) => lit.observe(card));
-  }
-</script>
 
 <div class="gap" aria-hidden="true"></div>
 
@@ -150,89 +148,109 @@
 
 <div class="gap" style="--rows: 1" aria-hidden="true"></div>
 
-<!-- More work: the rest, as the mockups themselves lying on the mat. Pointing at one (or focusing it, or a
-     first tap) opens a card beside it with what the project was, the way a team member's face opens
-     their name (tip.js); the card is part of the link, so clicking it goes to the project. Places are
-     --x column, --y row, in cells: three across, then three more under them. On a phone, two across.
-     A project past the sixth has no place and falls back to [1, 1], so add one here (and rows to --h) when adding it. -->
-<nav class="sheet area wall" style="--h: 6" aria-label="More work" data-snap="">
-  <a class="wall__item" data-tip="hover" href="/projects/price-of-power/" style="--x: 1; --y: 1; --w: 4; --h: 3">
-    <picture><source type="image/avif" srcset="/img/cde3KuXc5p-400.avif 400w, /img/cde3KuXc5p-572.avif 572w" sizes="(max-width: 720px) 45vw, 280px"><img loading="lazy" decoding="async" src="/img/cde3KuXc5p-400.webp" alt="The cost of electricity in Kenya" width="572" height="280" srcset="/img/cde3KuXc5p-400.webp 400w, /img/cde3KuXc5p-572.webp 572w" sizes="(max-width: 720px) 45vw, 280px"></picture>
+<!-- More work: the rest, each mockup in a frame on the mat's squares, as on the Lab: all one height, each as
+     wide as its own shape needs, a square apart. Grey until pointed at.
+     Pointing at one (or focusing it, or a first tap) takes its colour and opens a card with the same tag
+     as Selected projects and the title (tip.js); the card is part of the link, so clicking it goes to the
+     project. On a phone the card's words are always on show beside the frame, so one tap opens the project.
+     No data-snap: its height is set in style.css, and the cards would be counted.
+     A place is, in squares: [column, row, width, width on a phone, row on a phone]. Frames are 3 tall (2 on
+     a phone, one to a row, left and right by turns, at most 3 wide so the words have the rest). A width suits the picture in that place: about its
+     shape (width / height) x 2.6, plus a bit. So reordering or adding projects means changing these, and
+     the .wall height in style.css. -->
+<nav class="sheet area wall" aria-label="More work">
+  <a class="wall__item" data-tip="hover" href="/projects/price-of-power/" aria-label="The cost of electricity in Kenya (Researcher + Designer)" style="--x: 1; --y: 1; --w: 6; --pw: 3; --py: 1">
+    <picture><source type="image/avif" srcset="/img/cde3KuXc5p-400.avif 400w, /img/cde3KuXc5p-572.avif 572w" sizes="(max-width: 720px) 65vw, 400px"><img loading="lazy" decoding="async" src="/img/cde3KuXc5p-400.webp" alt="The cost of electricity in Kenya" width="572" height="280" srcset="/img/cde3KuXc5p-400.webp 400w, /img/cde3KuXc5p-572.webp 572w" sizes="(max-width: 720px) 65vw, 400px"></picture>
     <span class="tip"><span class="tip__card wall__card">
-      <span class="label">Energy &amp; Data</span>
+      <span class="label">Researcher + Designer</span>
       <h3>The cost of electricity in Kenya</h3>
-      <span class="cap__what">Interactive data visualisation (Tableau Public) &middot; Independent</span>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span>
     </span></span>
   </a>
-  <a class="wall__item" data-tip="hover" href="/projects/african-energy-transition-minerals/" style="--x: 5; --y: 1; --w: 4; --h: 3">
-    <picture><source type="image/avif" srcset="/img/goD7ztipqi-400.avif 400w, /img/goD7ztipqi-800.avif 800w, /img/goD7ztipqi-1200.avif 1200w" sizes="(max-width: 720px) 45vw, 280px"><img loading="lazy" decoding="async" src="/img/goD7ztipqi-400.webp" alt="A just transition for Africa&#39;s critical minerals" width="1200" height="675" srcset="/img/goD7ztipqi-400.webp 400w, /img/goD7ztipqi-800.webp 800w, /img/goD7ztipqi-1200.webp 1200w" sizes="(max-width: 720px) 45vw, 280px"></picture>
+  <a class="wall__item" data-tip="hover" href="/projects/african-energy-transition-minerals/" aria-label="A just transition for Africa&#39;s critical minerals (Designer)" style="--x: 8; --y: 1; --w: 5; --pw: 3; --py: 3">
+    <picture><source type="image/avif" srcset="/img/goD7ztipqi-400.avif 400w, /img/goD7ztipqi-800.avif 800w, /img/goD7ztipqi-1200.avif 1200w" sizes="(max-width: 720px) 65vw, 400px"><img loading="lazy" decoding="async" src="/img/goD7ztipqi-400.webp" alt="A just transition for Africa&#39;s critical minerals" width="1200" height="675" srcset="/img/goD7ztipqi-400.webp 400w, /img/goD7ztipqi-800.webp 800w, /img/goD7ztipqi-1200.webp 1200w" sizes="(max-width: 720px) 65vw, 400px"></picture>
     <span class="tip"><span class="tip__card wall__card">
-      <span class="label">Critical Minerals</span>
+      <span class="label">Designer</span>
       <h3>A just transition for Africa&#39;s critical minerals</h3>
-      <span class="cap__what">Case study report &middot; UN Climate Change High-Level Champions</span>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span>
     </span></span>
   </a>
-  <a class="wall__item" data-tip="hover" href="/projects/inclusive-africa-conference/" style="--x: 9; --y: 1; --w: 4; --h: 3">
-    <picture><source type="image/avif" srcset="/img/gW3EZC96TC-357.avif" sizes="(max-width: 720px) 45vw, 280px"><img loading="lazy" decoding="async" src="/img/gW3EZC96TC-357.webp" alt="Inclusive Africa Conference 2024" width="357" height="277"></picture>
+  <a class="wall__item" data-tip="hover" href="/projects/inclusive-africa-conference/" aria-label="Inclusive Africa Conference 2024 (Designer)" style="--x: 2; --y: 5; --w: 4; --pw: 3; --py: 5">
+    <picture><source type="image/avif" srcset="/img/gW3EZC96TC-357.avif" sizes="(max-width: 720px) 65vw, 400px"><img loading="lazy" decoding="async" src="/img/gW3EZC96TC-357.webp" alt="Inclusive Africa Conference 2024" width="357" height="277"></picture>
     <span class="tip"><span class="tip__card wall__card">
-      <span class="label">Accessibility</span>
+      <span class="label">Designer</span>
       <h3>Inclusive Africa Conference 2024</h3>
-      <span class="cap__what">36-page conference booklet &middot; InABLE</span>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span>
     </span></span>
   </a>
-  <a class="wall__item" data-tip="hover" href="/projects/children-youth-pavilion/" style="--x: 1; --y: 4; --w: 4; --h: 3">
-    <picture><source type="image/avif" srcset="/img/1aF1JsJ9Q--400.avif 400w, /img/1aF1JsJ9Q--720.avif 720w" sizes="(max-width: 720px) 45vw, 280px"><img loading="lazy" decoding="async" src="/img/1aF1JsJ9Q--400.webp" alt="Children &amp; Youth Pavilion at COP27" width="720" height="558" srcset="/img/1aF1JsJ9Q--400.webp 400w, /img/1aF1JsJ9Q--720.webp 720w" sizes="(max-width: 720px) 45vw, 280px"></picture>
+  <a class="wall__item" data-tip="hover" href="/projects/children-youth-pavilion/" aria-label="Children &amp; Youth Pavilion at COP27 (Designer)" style="--x: 7; --y: 5; --w: 4; --pw: 3; --py: 7">
+    <picture><source type="image/avif" srcset="/img/1aF1JsJ9Q--400.avif 400w, /img/1aF1JsJ9Q--720.avif 720w" sizes="(max-width: 720px) 65vw, 400px"><img loading="lazy" decoding="async" src="/img/1aF1JsJ9Q--400.webp" alt="Children &amp; Youth Pavilion at COP27" width="720" height="558" srcset="/img/1aF1JsJ9Q--400.webp 400w, /img/1aF1JsJ9Q--720.webp 720w" sizes="(max-width: 720px) 65vw, 400px"></picture>
     <span class="tip"><span class="tip__card wall__card">
-      <span class="label">Youth &amp; Climate</span>
+      <span class="label">Designer</span>
       <h3>Children &amp; Youth Pavilion at COP27</h3>
-      <span class="cap__what">Post-event report &middot; Children&#39;s Investment Fund Foundation (CIFF)</span>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span>
     </span></span>
   </a>
-  <a class="wall__item" data-tip="hover" href="/projects/kenya-energy-atlas/" style="--x: 5; --y: 4; --w: 4; --h: 3">
-    <picture><source type="image/avif" srcset="/img/0nSzBgceFs-400.avif" sizes="(max-width: 720px) 45vw, 280px"><img loading="lazy" decoding="async" src="/img/0nSzBgceFs-400.webp" alt="Kenya Energy Atlas" width="400" height="226"></picture>
+  <a class="wall__item" data-tip="hover" href="/projects/kenya-energy-atlas/" aria-label="Kenya Energy Atlas (Designer)" style="--x: 3; --y: 9; --w: 5; --pw: 3; --py: 9">
+    <picture><source type="image/avif" srcset="/img/0nSzBgceFs-400.avif" sizes="(max-width: 720px) 65vw, 400px"><img loading="lazy" decoding="async" src="/img/0nSzBgceFs-400.webp" alt="Kenya Energy Atlas" width="400" height="226"></picture>
     <span class="tip"><span class="tip__card wall__card">
-      <span class="label">Energy</span>
+      <span class="label">Designer</span>
       <h3>Kenya Energy Atlas</h3>
-      <span class="cap__what">Research publication &middot; SID (Society for International Development)</span>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span>
     </span></span>
   </a>
-  <a class="wall__item" data-tip="hover" href="/projects/the-max-messenger/" style="--x: 9; --y: 4; --w: 4; --h: 3">
-    <picture><source type="image/avif" srcset="/img/w0rH8hTyp6-400.avif 400w, /img/w0rH8hTyp6-600.avif 600w" sizes="(max-width: 720px) 45vw, 280px"><img loading="lazy" decoding="async" src="/img/w0rH8hTyp6-400.webp" alt="The Max Messenger" width="600" height="848" srcset="/img/w0rH8hTyp6-400.webp 400w, /img/w0rH8hTyp6-600.webp 600w" sizes="(max-width: 720px) 45vw, 280px"></picture>
+  <a class="wall__item" data-tip="hover" href="/projects/the-max-messenger/" aria-label="The Max Messenger (Designer)" style="--x: 9; --y: 9; --w: 3; --pw: 2; --py: 11">
+    <picture><source type="image/avif" srcset="/img/w0rH8hTyp6-400.avif 400w, /img/w0rH8hTyp6-600.avif 600w" sizes="(max-width: 720px) 65vw, 400px"><img loading="lazy" decoding="async" src="/img/w0rH8hTyp6-400.webp" alt="The Max Messenger" width="600" height="848" srcset="/img/w0rH8hTyp6-400.webp 400w, /img/w0rH8hTyp6-600.webp 600w" sizes="(max-width: 720px) 65vw, 400px"></picture>
     <span class="tip"><span class="tip__card wall__card">
-      <span class="label">Digital Rights</span>
+      <span class="label">Designer</span>
       <h3>The Max Messenger</h3>
-      <span class="cap__what">90-page research report &middot; InterSecLab</span>
-      <span class="go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8h10.5M9 4l4 4-4 4"></path></svg></span>
     </span></span>
   </a>
 </nav>
+<script>
+  // No hover on a touch screen: a cover or a mockup takes its colour while
+  // it is in the middle of the screen instead (.is-lit in style.css)
+  if (matchMedia("(hover: none)").matches && "IntersectionObserver" in window) {
+    const lit = new IntersectionObserver((seen) => seen.forEach((e) => e.target.classList.toggle("is-lit", e.isIntersecting)), { rootMargin: "-35% 0px -35% 0px" });
+    document.querySelectorAll(".work .card, .wall__item").forEach((el) => lit.observe(el));
+  }
+</script>
 
 <div class="gap" aria-hidden="true"></div>
 
 <h2 class="sheet section-title" style="--x: 4; --w: 6; --h: 1">Previous clients</h2>
 
-<div class="gap" style="--rows: 1" aria-hidden="true"></div><div class="sheet clients" style="--h: 4" data-snap="">
-  <img src="/img/bj7px6VXhM-218.svg" alt="African Youth Initiative on Climate Change" style="--logo-h: 56px" loading="lazy" decoding="async" width="218" height="54">
-  <img src="/img/xS1vBURjUM-166.svg" alt="Children’s Investment Fund Foundation" style="--logo-h: 40px" loading="lazy" decoding="async" width="166" height="40">
-  <img src="/img/Thrj3xxHlg-202.svg" alt="Greenpeace" style="--logo-h: 32px" loading="lazy" decoding="async" width="202" height="32">
-  <img src="/img/cgkqAc0iYH-85.svg" alt="UN Climate Change High-Level Champions" style="--logo-h: 48px" loading="lazy" decoding="async" width="85" height="48">
-  <picture><source type="image/avif" srcset="/img/cR4gfIr4-h-400.avif" sizes="(max-width: 960px) 100vw, 960px"><img loading="lazy" decoding="async" src="/img/cR4gfIr4-h-400.webp" alt="inABLE" style="--logo-h: 40px" width="400" height="98"></picture>
-  <img src="/img/UpMQiXP5Nk-114.svg" alt="Leja" style="--logo-h: 32px" loading="lazy" decoding="async" width="114" height="32">
-  <img src="/img/2EL9Xpe8s2-171.svg" alt="Kwetu Pride" style="--logo-h: 32px" loading="lazy" decoding="async" width="171" height="32">
-  <img src="/img/6KsxPAhOjt-182.svg" alt="Jireh Health" style="--logo-h: 32px" loading="lazy" decoding="async" width="182" height="32">
-  <img src="/img/BR73gA2Xk2-131.svg" alt="LCOY Kenya" style="--logo-h: 48px" loading="lazy" decoding="async" width="131" height="48">
-  <img src="/img/34Ml-d_l2m-131.svg" alt="Society for International Development" style="--logo-h: 84px" loading="lazy" decoding="async" width="131" height="84">
+<div class="gap" style="--rows: 1" aria-hidden="true"></div>
+<div class="sheet clients" style="--h: 1; --squares: 26" data-snap="">
+  <input class="clients__pause visually-hidden" type="checkbox" id="clients-pause" aria-label="Pause the scrolling logos">
+  <label class="clients__hit" for="clients-pause" aria-hidden="true"></label>
+  <div class="clients__track">
+    <ul class="clients__set" aria-label="Previous clients">
+      <li style="--span: 3; --k: 0.58"><img src="/img/bj7px6VXhM-218.svg" alt="African Youth Initiative on Climate Change" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="218" height="54"></li>
+      <li style="--span: 3; --k: 0.46"><img src="/img/xS1vBURjUM-166.svg" alt="Children’s Investment Fund Foundation" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="166" height="40"></li>
+      <li style="--span: 3; --k: 0.32"><img src="/img/Thrj3xxHlg-202.svg" alt="Greenpeace" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="202" height="32"></li>
+      <li style="--span: 2; --k: 0.66"><img src="/img/cgkqAc0iYH-85.svg" alt="UN Climate Change High-Level Champions" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="85" height="48"></li>
+      <li style="--span: 3; --k: 0.46"><picture><source type="image/avif" srcset="/img/cR4gfIr4-h-400.avif" sizes="216px"><img loading="eager" decoding="async" src="/img/cR4gfIr4-h-400.webp" alt="inABLE" fetchpriority="low" width="400" height="98"></picture></li>
+      <li style="--span: 2; --k: 0.38"><img src="/img/UpMQiXP5Nk-114.svg" alt="Leja" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="114" height="32"></li>
+      <li style="--span: 3; --k: 0.36"><img src="/img/2EL9Xpe8s2-171.svg" alt="Kwetu Pride" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="171" height="32"></li>
+      <li style="--span: 3; --k: 0.34"><img src="/img/6KsxPAhOjt-182.svg" alt="Jireh Health" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="182" height="32"></li>
+      <li style="--span: 2; --k: 0.5"><img src="/img/BR73gA2Xk2-131.svg" alt="LCOY Kenya" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="131" height="48"></li>
+      <li style="--span: 2; --k: 0.76"><img src="/img/34Ml-d_l2m-131.svg" alt="Society for International Development" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="131" height="84"></li>
+    </ul>
+    <ul class="clients__set clients__set--copy" aria-hidden="true">
+      <li style="--span: 3; --k: 0.58"><img src="/img/bj7px6VXhM-218.svg" alt="" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="218" height="54"></li>
+      <li style="--span: 3; --k: 0.46"><img src="/img/xS1vBURjUM-166.svg" alt="" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="166" height="40"></li>
+      <li style="--span: 3; --k: 0.32"><img src="/img/Thrj3xxHlg-202.svg" alt="" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="202" height="32"></li>
+      <li style="--span: 2; --k: 0.66"><img src="/img/cgkqAc0iYH-85.svg" alt="" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="85" height="48"></li>
+      <li style="--span: 3; --k: 0.46"><picture><source type="image/avif" srcset="/img/cR4gfIr4-h-400.avif" sizes="216px"><img loading="eager" decoding="async" src="/img/cR4gfIr4-h-400.webp" alt="" fetchpriority="low" width="400" height="98"></picture></li>
+      <li style="--span: 2; --k: 0.38"><img src="/img/UpMQiXP5Nk-114.svg" alt="" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="114" height="32"></li>
+      <li style="--span: 3; --k: 0.36"><img src="/img/2EL9Xpe8s2-171.svg" alt="" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="171" height="32"></li>
+      <li style="--span: 3; --k: 0.34"><img src="/img/6KsxPAhOjt-182.svg" alt="" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="182" height="32"></li>
+      <li style="--span: 2; --k: 0.5"><img src="/img/BR73gA2Xk2-131.svg" alt="" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="131" height="48"></li>
+      <li style="--span: 2; --k: 0.76"><img src="/img/34Ml-d_l2m-131.svg" alt="" sizes="216px" loading="eager" fetchpriority="low" decoding="async" width="131" height="84"></li>
+    </ul>
+  </div>
 </div>
 
 <div class="gap" aria-hidden="true"></div>
 
 <!-- About: the portrait as a print, the words beside it -->
-<figure class="sheet frame frame--polaroid about__print" id="about" style="--x: 2; --w: 3; --h: 4"><picture><source type="image/avif" srcset="/img/sIw4HHH0H7-400.avif 400w, /img/sIw4HHH0H7-570.avif 570w" sizes="(max-width: 720px) 60vw, 216px"><img loading="lazy" decoding="async" src="/img/sIw4HHH0H7-400.webp" alt="Azadi Gathui smiling, in a coral jacket, with long braids, in front of green leaves" width="570" height="540" srcset="/img/sIw4HHH0H7-400.webp 400w, /img/sIw4HHH0H7-570.webp 570w" sizes="(max-width: 720px) 60vw, 216px"></picture><figcaption>Researcher, Analyst &amp; Designer</figcaption></figure>
+<figure class="sheet frame frame--polaroid about__print" id="about" style="--x: 2; --w: 3; --h: 4"><picture><source type="image/avif" srcset="/img/sIw4HHH0H7-400.avif 400w, /img/sIw4HHH0H7-570.avif 570w" sizes="(max-width: 720px) 60vw, 216px"><img loading="lazy" decoding="async" src="/img/sIw4HHH0H7-400.webp" alt="Azadi Gathui smiling, in a coral jacket, with long braids, in front of green leaves" width="570" height="540" srcset="/img/sIw4HHH0H7-400.webp 400w, /img/sIw4HHH0H7-570.webp 570w" sizes="(max-width: 720px) 60vw, 216px"></picture><figcaption><span>Researcher, Analyst &amp; Designer</span></figcaption></figure>
 <section class="sheet about__bio" style="--x: 6; --w: 6; --h: 4" data-snap="">
   <p class="label">Hi, I’m Azadi Gathui.</p>
   <h2>7+ years of turning gnarly problems into human-centred solutions.</h2>
@@ -241,9 +259,18 @@
 
 
         <div class="gap" aria-hidden="true"></div>
-        <footer class="sheet foot" id="contact" data-snap="">
+        <footer class="sheet foot" id="contact">
   <p class="foot__ask">Let’s create meaningful, systemic impact together.</p>
-  <a class="foot__mail" href="mailto:gathui@azadi.design">gathui@azadi.design</a>
+  <div class="foot__contact">
+    <a class="foot__mail" href="mailto:gathui@azadi.design">gathui@<wbr>azadi.design</a>
+    <span class="copy" hidden="">
+      <button type="button" class="icon-link copy__btn" data-copy="gathui@azadi.design" data-copy-select=".foot__mail" aria-label="Copy email address" title="Copy email address">
+        <svg class="copy__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h8"></path></svg>
+        <svg class="copy__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg>
+      </button>
+      <span class="copy__note" role="status"></span>
+    </span>
+  </div>
   <div class="foot__base">
     <ul class="icon-links"><li><a class="icon-link" href="https://linkedin.com/in/azadigathui"><span class="visually-hidden">LinkedIn</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 10.5V17M8 7.25v.01M12 17v-6.5M12 13.5a2.5 2.5 0 0 1 5 0V17"></path></svg></a></li>
 <li><a class="icon-link" href="https://github.com/AzadiGathui"><span class="visually-hidden">GitHub</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg></a></li>
@@ -263,7 +290,8 @@
         <div class="tool tool--l" style="--c: 1; --r: 34; --rot: -2deg; --iw: 188; --ih: 249"><svg class="tool__line" viewBox="0 0 188 249" aria-hidden="true" focusable="false"><g transform="matrix(1,0,0,1,-504.64255,-1558.589876)"><path d="M526.493,1590.769L536.918,1574.48C567.868,1568.941 615.107,1564.38 672.446,1578.389L681.242,1599.565C655.343,1651.889 648.388,1707.745 673.749,1769.626L669.514,1777.771M528.448,1596.959C554.858,1649.116 536.463,1739.405 515.742,1766.368L527.145,1782.658M569.969,1570.154L563.307,1648.433L579.596,1652.017L566.891,1779.4M643.451,1573.176L637.261,1780.377M569.497,1784.612L632.7,1785.264M610.619,1569.441L608.591,1593.375M643.125,1595.004L587.089,1592.398L580.248,1782.658M601.424,1605.429L599.469,1646.479M599.144,1660.813L595.56,1761.482M595.886,1769.952L595.56,1779.074M505.643,1765.391L521.606,1793.083C569.922,1808.275 619.569,1809.709 670.491,1797.97L684.5,1767.672M561.678,1794.06C574.399,1797.198 595.98,1797.655 605.659,1797.318M514.439,1589.792L527.796,1566.009C575.739,1556.777 624.829,1557.105 675.378,1569.593M679.287,1571.222L690.69,1596.307M516.719,1596.959C520.184,1603.888 517.759,1607.747 519.326,1621.067C520.472,1621.64 532.306,1624.252 526.493,1634.424C519.863,1646.027 533.971,1646.523 529.751,1659.184C528.065,1664.242 526.296,1665.112 530.402,1668.632C533.23,1671.056 533.374,1679.12 526.167,1687.528C526.733,1694.879 528.147,1694.462 530.077,1701.537C529.554,1702.234 524.017,1709.616 523.235,1710.007C519.908,1711.671 524.554,1724.364 523.887,1727.925C523.337,1730.858 514.673,1734.861 513.764,1735.281C514.344,1744.712 511.771,1751.769 511.507,1752.034C508.7,1754.841 510.559,1756.417 506.946,1758.224M689.061,1604.126C687.758,1604.886 686.455,1605.647 685.151,1606.407C681.763,1618.267 686.899,1624.971 684.174,1626.606C682.423,1627.656 670.112,1632.688 675.02,1643.274C679.379,1652.674 670.129,1652.535 668.928,1656.594C667.493,1661.447 675.041,1670.197 670.817,1673.845C665.763,1678.21 665.057,1688.865 668.217,1696.137C671.479,1703.644 659.64,1707.46 673.097,1719.129C677.507,1722.953 664.96,1734.229 676.029,1741.609C684.137,1747.014 675.396,1747.433 677.86,1756.798C678.347,1758.652 680.064,1760.631 681.225,1762.953M622.503,1661.273C632.243,1661.273 640.151,1669.18 640.151,1678.92C640.151,1688.661 632.243,1696.568 622.503,1696.568C612.763,1696.568 604.855,1688.661 604.855,1678.92C604.855,1669.18 612.763,1661.273 622.503,1661.273ZM620.268,1668.32L620.268,1683.73M612.769,1676.152L627.792,1675.495"></path></g></svg><picture><source type="image/avif" srcset="/img/qxpgpbxX0Q-185.avif" sizes="200px"><img loading="lazy" decoding="async" src="/img/qxpgpbxX0Q-185.webp" class="tool__photo" alt="" width="185" height="248"></picture></div>
       </div>
     </div>
-  </div><script type="speculationrules">
+  </div>
+  <a href="#" class="to-top page-top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></a><script type="speculationrules">
   {
     "prefetch": [{
       "where": {

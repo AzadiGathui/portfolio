@@ -8,7 +8,7 @@
 // Styles: "Reading bar" in style.css.
 (() => {
   const pill = document.querySelector(".toc-pill");
-  const toTop = document.querySelector(".to-top");
+  const toTop = document.querySelector(".reading-bar .to-top");
   const story = document.querySelector(".study");
   const end = document.querySelector(".pager") || document.querySelector(".foot");
   if (!toTop || !story) return;

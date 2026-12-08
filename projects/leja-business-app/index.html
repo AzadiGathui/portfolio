@@ -29,6 +29,8 @@
   <script src="/assets/js/snap.js" defer=""></script>
   <script src="/assets/js/tools.js" defer=""></script>
   <script src="/assets/js/protect.js" defer=""></script>
+  <script src="/assets/js/copy.js" defer=""></script>
+  <script src="/assets/js/top.js" defer=""></script>
   <script src="/assets/js/reels.js" defer=""></script>
   <script src="/assets/js/reading-bar.js" defer=""></script>
   <script src="/assets/js/spread-zoom.js" defer=""></script>
@@ -37,31 +39,25 @@
   <script src="/assets/js/pins.js" defer=""></script>
   <script src="/assets/js/research.js" defer=""></script>
   <script src="/assets/js/fold.js" defer=""></script>
-  <script>document.documentElement.classList.add("js")</script><script>
+  <script>document.documentElement.classList.add("js")</script>
+  <script>
+    try {
+      if (!sessionStorage.getItem("hero-seen")) {
+        document.documentElement.classList.add("develops");
+        const arrived = (e) => { if (e.target.closest?.(".frame--polaroid")) e.target.classList.add("is-in"); };
+        document.addEventListener("load", arrived, true);
+        document.addEventListener("error", arrived, true);   // a photo that fails shows its description
+      }
+    } catch {}
+  </script><script>
     addEventListener("load", () => (window.requestIdleCallback || setTimeout)(() => {
       document.documentElement.classList.add("late");
       document.querySelectorAll(".tool__photo").forEach((img) => { img.loading = "eager"; });
-      document.head.append(Object.assign(document.createElement("style"), { textContent: '@font-face { font-family: "Caveat"; src: url("/assets/fonts/caveat-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }' }));
     }, { timeout: 2000 }));
   </script>
   <script>if (/[?&]grid\b/.test(location.search)) document.head.append(Object.assign(document.createElement("script"), { src: "/assets/js/grid.js" }))</script>
-  <script>
-    (() => {
-      const rank = (url) => {
-        const path = new URL(url).pathname;
-        return path === "/" ? 0 : path.startsWith("/projects/") ? 1 : path.startsWith("/resume") ? 2 : 3;
-      };
-      addEventListener("pageswap", (e) => {
-        if (e.viewTransition) sessionStorage.setItem("sheet-scroll", String(scrollY));
-      });
-      addEventListener("pagereveal", (e) => {
-        if (!e.viewTransition) return;
-        const from = window.navigation?.activation?.from?.url;
-        if (from) e.viewTransition.types.add(rank(location.href) < rank(from) ? "back" : "forward");
-        document.documentElement.style.setProperty("--vt-from", `-${sessionStorage.getItem("sheet-scroll") || 0}px`);
-      });
-    })();
-  </script>
+  <link rel="expect" href="#contact" blocking="render">
+  <script src="/assets/js/arrive.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -69,7 +65,7 @@
     
 <nav class="keys" aria-label="Main">
   <a class="key" href="/" style="--k: 1; --kw: 2; --ks: 1" aria-current="true"><span>Azadi<br>Gathui</span></a>
-  <a class="key key--icon" href="#contact" style="--k: 12; --ks: 4"><span>Contact</span><svg class="key__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"></rect><path d="m3.5 7 8.5 6.5L20.5 7"></path></svg></a>
+  <a class="key key--icon" href="#contact" style="--k: 12; --ks: 4"><span>Say<br>hi!</span><svg class="key__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"></rect><path d="m3.5 7 8.5 6.5L20.5 7"></path></svg></a>
   <a class="key key--icon" href="/resume/" style="--k: 13; --ks: 5"><span>CV</span><svg class="key__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h8L19 7.5V21H6.5z"></path><path d="M14.5 3v4.5H19M9.5 12h6M9.5 15.5h6M9.5 8.5h2"></path></svg></a>
   <a class="key key--icon" href="/lab/" style="--k: 14; --ks: 6"><span>Lab</span><svg class="key__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6.2L5 18.4A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.6L13.5 9.2V3"></path><path d="M7.4 15h9.2"></path></svg></a>
 </nav>
@@ -100,7 +96,7 @@
   <h1>Onboarding for confidence, not just speed.</h1>
 </header>
 <figure class="sheet cover" style="--h: 6">
-  <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/H8lUiwEW0f-400.avif 400w, /img/H8lUiwEW0f-800.avif 800w, /img/H8lUiwEW0f-1200.avif 1200w" sizes="(max-width: 720px) 90vw, 880px"><img loading="eager" decoding="async" src="/img/H8lUiwEW0f-400.webp" alt="" style="object-position: 50% 30%" width="1200" height="803" srcset="/img/H8lUiwEW0f-400.webp 400w, /img/H8lUiwEW0f-800.webp 800w, /img/H8lUiwEW0f-1200.webp 1200w" sizes="(max-width: 720px) 90vw, 880px"></picture></div>
+  <div class="frame frame--plain"><picture><source type="image/avif" srcset="/img/H8lUiwEW0f-400.avif 400w, /img/H8lUiwEW0f-800.avif 800w, /img/H8lUiwEW0f-1200.avif 1200w" sizes="(max-width: 720px) 90vw, 880px"><img loading="eager" decoding="async" src="/img/H8lUiwEW0f-400.webp" alt="" style="background-color: rgb(232, 232, 232); object-position: 50% 30%" width="1200" height="803" srcset="/img/H8lUiwEW0f-400.webp 400w, /img/H8lUiwEW0f-800.webp 800w, /img/H8lUiwEW0f-1200.webp 1200w" sizes="(max-width: 720px) 90vw, 880px"></picture></div>
   <span class="card__art card__art--phone"><span class="phone-frame"><picture><source type="image/avif" srcset="/img/4vwVPcm77u-400.avif 400w, /img/4vwVPcm77u-720.avif 720w" sizes="(max-width: 720px) 30vw, 216px"><img loading="eager" decoding="async" src="/img/4vwVPcm77u-400.webp" alt="" width="720" height="1280" srcset="/img/4vwVPcm77u-400.webp 400w, /img/4vwVPcm77u-720.webp 720w" sizes="(max-width: 720px) 30vw, 216px"></picture></span></span>
 </figure>
 <dl class="sheet facts" style="--x: 6; --w: 7; --h: 3" data-snap="">
@@ -136,8 +132,6 @@
     </ul>
   </dd></div>
 </dl>
-
-
 <div class="gap" aria-hidden="true"></div>
 
 <!-- The story: contents on the left stick while the body scrolls -->
@@ -147,9 +141,9 @@
      photos live in src/assets/images/projects/lji/; the Week 1, 4 and 5 phones are placeholders until their
      screens are ready: a phone with no src is the mockup with a plain screen. -->
 <div class="article-body">
-<header class="chapter" style="--cw: 8"><p class="label">The challenge</p><h2 id="overview" data-toc="Challenge">Leja’s onboarding does not survive interruptions.</h2><p class="chapter__lede">Onboarding at the last mile needs to survive interruptions and dropping network over multi-step inputs.</p></header>
+<header class="chapter" style="--cw: 8"><p class="label">The challenge</p><h2 id="overview">Leja’s onboarding does not survive interruptions.</h2><p class="chapter__lede">Onboarding at the last mile needs to survive interruptions and dropping network over multi-step inputs.</p></header>
 <div class="rw" data-cycle="4"> <ul class="rw__pile" role="list" aria-label="Research sources"> <li class="rw__card" role="group" aria-label="The Dream Team! AKA Leja&#39;s designers"> <span class="rw__thumb"><picture><source type="image/avif" srcset="/img/Hmn0EE5Uev-400.avif 400w, /img/Hmn0EE5Uev-800.avif 800w, /img/Hmn0EE5Uev-1200.avif 1200w" sizes="(max-width: 720px) 60vw, 300px"><img loading="lazy" decoding="async" src="/img/Hmn0EE5Uev-400.webp" alt="Three of Leja&#39;s designers posing close together outdoors at night" width="1200" height="900" srcset="/img/Hmn0EE5Uev-400.webp 400w, /img/Hmn0EE5Uev-800.webp 800w, /img/Hmn0EE5Uev-1200.webp 1200w" sizes="(max-width: 720px) 60vw, 300px"></picture></span> <span class="rw__foot"> <span class="rw__text"><span class="rw__title">The Dream Team! AKA Leja&#39;s designers</span></span> </span> </li> <li class="rw__card" role="group" aria-label="The IDEO team that worked with us for 6+ weeks"> <span class="rw__thumb"><picture><source type="image/avif" srcset="/img/49UUbpDb6Y-400.avif 400w, /img/49UUbpDb6Y-800.avif 800w, /img/49UUbpDb6Y-1200.avif 1200w" sizes="(max-width: 720px) 60vw, 300px"><img loading="lazy" decoding="async" src="/img/49UUbpDb6Y-400.webp" alt="Five people crowded into a selfie at a evening gathering, smiling" width="1200" height="900" srcset="/img/49UUbpDb6Y-400.webp 400w, /img/49UUbpDb6Y-800.webp 800w, /img/49UUbpDb6Y-1200.webp 1200w" sizes="(max-width: 720px) 60vw, 300px"></picture></span> <span class="rw__foot"> <span class="rw__text"><span class="rw__title">The IDEO team that worked with us for 6+ weeks</span></span> </span> </li> <li class="rw__card" role="group" aria-label="At the IDEO launch of the Financial Confidence playbook in NRB"> <span class="rw__thumb"><picture><source type="image/avif" srcset="/img/-faQolvmxi-400.avif 400w, /img/-faQolvmxi-800.avif 800w, /img/-faQolvmxi-1200.avif 1200w" sizes="(max-width: 720px) 60vw, 300px"><img loading="lazy" decoding="async" src="/img/-faQolvmxi-400.webp" alt="A room of people standing and listening to a presenter beside a screen" width="1200" height="676" srcset="/img/-faQolvmxi-400.webp 400w, /img/-faQolvmxi-800.webp 800w, /img/-faQolvmxi-1200.webp 1200w" sizes="(max-width: 720px) 60vw, 300px"></picture></span> <span class="rw__foot"> <span class="rw__text"><span class="rw__title">At the IDEO launch of the Financial Confidence playbook in NRB</span></span> </span> </li> <li class="rw__card" role="group" aria-label="Faster product-market fit for digital finance at the last mile"> <span class="rw__thumb"><picture><source type="image/avif" srcset="/img/mfbwNSJUNu-400.avif 400w, /img/mfbwNSJUNu-800.avif 800w, /img/mfbwNSJUNu-1166.avif 1166w" sizes="(max-width: 720px) 60vw, 300px"><img loading="lazy" decoding="async" src="/img/mfbwNSJUNu-400.webp" alt="Title slide of an IDEO Last Mile Money deck with illustrated portraits of people" width="1166" height="672" srcset="/img/mfbwNSJUNu-400.webp 400w, /img/mfbwNSJUNu-800.webp 800w, /img/mfbwNSJUNu-1166.webp 1166w" sizes="(max-width: 720px) 60vw, 300px"></picture></span> <span class="rw__foot"> <span class="rw__text"><span class="rw__title">Faster product-market fit for digital finance at the last mile</span><span class="rw__host">financialconfidence.design</span></span> <a class="icon-link rw__link" href="https://www.financialconfidence.design/" target="_blank" rel="noopener noreferrer" aria-label="Open original source: Faster product-market fit for digital finance at the last mile (opens in a new tab)" title="Open source in a new tab"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"></path></svg></a> </span> </li> <li class="rw__card" role="group" aria-label="Designing for Digital Confidence"> <span class="rw__thumb"><picture><source type="image/avif" srcset="/img/4V3o4l5w5U-400.avif 400w, /img/4V3o4l5w5U-800.avif 800w, /img/4V3o4l5w5U-1073.avif 1073w" sizes="(max-width: 720px) 60vw, 300px"><img loading="lazy" decoding="async" src="/img/4V3o4l5w5U-400.webp" alt="Slide titled Designing for Digital Confidence over illustrated smartphone users" width="1073" height="557" srcset="/img/4V3o4l5w5U-400.webp 400w, /img/4V3o4l5w5U-800.webp 800w, /img/4V3o4l5w5U-1073.webp 1073w" sizes="(max-width: 720px) 60vw, 300px"></picture></span> <span class="rw__foot"> <span class="rw__text"><span class="rw__title">Designing for Digital Confidence</span><span class="rw__host">financialconfidence.design</span></span> <a class="icon-link rw__link" href="https://www.financialconfidence.design/" target="_blank" rel="noopener noreferrer" aria-label="Open original source: Designing for Digital Confidence (opens in a new tab)" title="Open source in a new tab"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"></path></svg></a> </span> </li> <li class="rw__card" role="group" aria-label="The Financial Agency of Women, Northern Kenya, March 2019"> <span class="rw__thumb"><picture><source type="image/avif" srcset="/img/yS7eCUeXum-400.avif 400w, /img/yS7eCUeXum-800.avif 800w, /img/yS7eCUeXum-1129.avif 1129w" sizes="(max-width: 720px) 60vw, 300px"><img loading="lazy" decoding="async" src="/img/yS7eCUeXum-400.webp" alt="Title slide of The Financial Agency of Women with a portrait of a woman in beaded jewellery" width="1129" height="561" srcset="/img/yS7eCUeXum-400.webp 400w, /img/yS7eCUeXum-800.webp 800w, /img/yS7eCUeXum-1129.webp 1129w" sizes="(max-width: 720px) 60vw, 300px"></picture></span> <span class="rw__foot"> <span class="rw__text"><span class="rw__title">The Financial Agency of Women, Northern Kenya, March 2019</span></span> </span> </li> <li class="rw__card" role="group" aria-label="Women informal entrepreneurs in Kenya"> <span class="rw__thumb"><picture><source type="image/avif" srcset="/img/pKQ0NftWC_-400.avif 400w, /img/pKQ0NftWC_-558.avif 558w" sizes="(max-width: 720px) 60vw, 300px"><img loading="lazy" decoding="async" src="/img/pKQ0NftWC_-400.webp" alt="Report cover: Women informal entrepreneurs in Kenya, a feminist analysis of economic empowerment" width="558" height="792" srcset="/img/pKQ0NftWC_-400.webp 400w, /img/pKQ0NftWC_-558.webp 558w" sizes="(max-width: 720px) 60vw, 300px"></picture></span> <span class="rw__foot"> <span class="rw__text"><span class="rw__title">Women informal entrepreneurs in Kenya</span></span> </span> </li> <li class="rw__card" role="group" aria-label="Introducing the Gender Evaluation Framework"> <span class="rw__thumb"><picture><source type="image/avif" srcset="/img/1XC1c36nk4-400.avif 400w, /img/1XC1c36nk4-800.avif 800w, /img/1XC1c36nk4-1200.avif 1200w" sizes="(max-width: 720px) 60vw, 300px"><img loading="lazy" decoding="async" src="/img/1XC1c36nk4-400.webp" alt="The Gender Evaluation Framework: a grid of intent, capability, commitment and impact" width="1200" height="683" srcset="/img/1XC1c36nk4-400.webp 400w, /img/1XC1c36nk4-800.webp 800w, /img/1XC1c36nk4-1200.webp 1200w" sizes="(max-width: 720px) 60vw, 300px"></picture></span> <span class="rw__foot"> <span class="rw__text"><span class="rw__title">Introducing the Gender Evaluation Framework</span><span class="rw__host">medium.com</span></span> <a class="icon-link rw__link" href="https://medium.com/last-mile-money/introducing-the-gender-evaluation-framework-a-rubric-to-understand-venture-intent-capability-and-d49fe537b821" target="_blank" rel="noopener noreferrer" aria-label="Open original source: Introducing the Gender Evaluation Framework (opens in a new tab)" title="Open source in a new tab"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"></path></svg></a> </span> </li> </ul> <div class="rw__detail" hidden=""></div> <div class="rw__flow" data-reveal="" aria-hidden="true"> <svg class="rw__lines" viewBox="0 0 300 80" preserveAspectRatio="none" focusable="false"> <path class="rw__base" d="M28 0C28 28 150 24 150 47"></path><path class="rw__dash" d="M28 0C28 28 150 24 150 47"></path> <path class="rw__base" d="M89 0C89 28 150 24 150 47"></path><path class="rw__dash" d="M89 0C89 28 150 24 150 47"></path> <path class="rw__base" d="M150 0L150 47"></path><path class="rw__dash" d="M150 0L150 47"></path> <path class="rw__base" d="M211 0C211 28 150 24 150 47"></path><path class="rw__dash" d="M211 0C211 28 150 24 150 47"></path> <path class="rw__base" d="M272 0C272 28 150 24 150 47"></path><path class="rw__dash" d="M272 0C272 28 150 24 150 47"></path> <path class="rw__base rw__trunk" d="M150 47L150 80"></path><path class="rw__dash rw__trunk" d="M150 47L150 80"></path> </svg> <svg class="rw__chev" viewBox="0 0 12 9" focusable="false"><path d="M1 1l5 6 5-6"></path></svg> </div> </div>
-<header class="chapter" style="--cw: 8"><p class="label">The experiment</p><h2 id="experiment" data-toc="Experiment">HMW redefine product success to include women’s success?</h2><p class="chapter__lede">The accelerator used the <a href="https://medium.com/last-mile-money/introducing-the-gender-evaluation-framework-a-rubric-to-understand-venture-intent-capability-and-d49fe537b821">Gender Evaluation Framework</a> from IDEO Last Mile Money and Mansi Gupta of Unconform.</p></header>
+<header class="chapter" style="--cw: 8"><p class="label">The experiment</p><h2 id="experiment">HMW redefine product success to include women’s success?</h2><p class="chapter__lede">The accelerator used the <a href="https://medium.com/last-mile-money/introducing-the-gender-evaluation-framework-a-rubric-to-understand-venture-intent-capability-and-d49fe537b821">Gender Evaluation Framework</a> from IDEO Last Mile Money and Mansi Gupta of Unconform.</p></header>
 <div class="panel">
 <div class="pj-row pj-row--4 pj-row--rules">
   <div class="stat-card"><span class="label label--accent">Intent</span><p class="stat-card__value">Did the research design carry a gender lens?</p></div>
@@ -158,19 +152,19 @@
   <div class="stat-card"><span class="label label--accent">Impact</span><p class="stat-card__value">Could we reach and keep women, and tell whether Leja changed anything for them?</p></div>
 </div>
 </div>
-<header class="chapter" style="--cw: 8"><p class="label">Week 1</p><h2 id="week-1" data-toc="Week 1">Matching best practices from other LMM projects.</h2><p class="chapter__lede">IDEO LMM created the Financial Confidence Playbook as a design guide to make products more usable, intuitive and valuable to low-income people.</p></header>
+<header class="chapter" style="--cw: 8"><p class="label">Week 1</p><h2 id="week-1">Matching best practices from other LMM projects.</h2><p class="chapter__lede">IDEO LMM created the Financial Confidence Playbook as a design guide to make products more usable, intuitive and valuable to low-income people.</p></header>
 <div class="sheet frame reel"><div class="reel__track" tabindex="0" role="region" aria-label="Playbook principles: 4 images, scroll sideways"><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span><figcaption><span class="reel__text">Allow users to explore before using.</span></figcaption></figure><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span><figcaption><span class="reel__text">Reduce text and use visual cues.</span></figcaption></figure><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span><figcaption><span class="reel__text">Design icons relevant to local users.</span></figcaption></figure><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span><figcaption><span class="reel__text">Visualise analog financial artifacts to help users feel more confident about digital money.</span></figcaption></figure></div></div>
-<header class="chapter" style="--cw: 8"><p class="label">Week 2</p><h2 id="week-2" data-toc="Week 2">Does a conversation beat a form?</h2><p class="chapter__lede">The answers were mixed. Some people preferred a plain form for its simplicity; others valued the examples a conversation can carry.</p></header>
+<header class="chapter" style="--cw: 8"><p class="label">Week 2</p><h2 id="week-2">Does a conversation beat a form?</h2><p class="chapter__lede">The answers were mixed. Some people preferred a plain form for its simplicity; others valued the examples a conversation can carry.</p></header>
 <div class="spread-grid">
   <picture><source type="image/avif" srcset="/img/OPKBXG-yPX-400.avif 400w, /img/OPKBXG-yPX-800.avif 800w, /img/OPKBXG-yPX-1200.avif 1200w" sizes="(max-width: 768px) 100vw, 888px"><img loading="lazy" decoding="async" src="/img/OPKBXG-yPX-400.webp" style="--at: 1 / 13" alt="A scatter of small white note cards, then sorted into two stacks; four printed phone screens, A to D, on paper with handwritten notes; and a WhatsApp chat in which a bot asks for a phone number, then a first, second and last name" width="1200" height="548" srcset="/img/OPKBXG-yPX-400.webp 400w, /img/OPKBXG-yPX-800.webp 800w, /img/OPKBXG-yPX-1200.webp 1200w" sizes="(max-width: 768px) 100vw, 888px"></picture>
 </div>
-<header class="chapter" style="--cw: 8"><p class="label">Week 3</p><h2 id="week-3" data-toc="Week 3">Offering choice, clarity and options for support.</h2><p class="chapter__lede">Most participants chose self-service, but help still mattered. People wanted to switch paths if self-service stalled, and asked how long an agent would take to arrive.</p></header>
+<header class="chapter" style="--cw: 8"><p class="label">Week 3</p><h2 id="week-3">Offering choice, clarity and options for support.</h2><p class="chapter__lede">Most participants chose self-service, but help still mattered. People wanted to switch paths if self-service stalled, and asked how long an agent would take to arrive.</p></header>
 <div class="sheet frame reel"><div class="reel__track" tabindex="0" role="region" aria-label="Support screens: 3 images, scroll sideways"><figure class="reel__item"><span class="phone-frame"><picture><source type="image/avif" srcset="/img/0s3QU5eMQZ-400.avif 400w, /img/0s3QU5eMQZ-720.avif 720w" sizes="(max-width: 720px) 50vw, 220px"><img loading="lazy" decoding="async" src="/img/0s3QU5eMQZ-400.webp" alt="Help us get to know you: four choices, Create account yourself, Set up your account over call (selected), A Leja agent is with you now and Ask a Leja agent to come to you, then What does this mean? and Request to be called and Call now buttons" width="720" height="1600" srcset="/img/0s3QU5eMQZ-400.webp 400w, /img/0s3QU5eMQZ-720.webp 720w" sizes="(max-width: 720px) 50vw, 220px"></picture></span></figure><figure class="reel__item"><span class="phone-frame"><picture><source type="image/avif" srcset="/img/5fGPFHu_0V-400.avif 400w, /img/5fGPFHu_0V-720.avif 720w" sizes="(max-width: 720px) 50vw, 220px"><img loading="lazy" decoding="async" src="/img/5fGPFHu_0V-400.webp" alt="What are you interested in? Four green cards: Taking a loan, Saving money, Tracking my spending and Buying shares, then What does this mean? and Back and Confirm request buttons" width="720" height="1600" srcset="/img/5fGPFHu_0V-400.webp 400w, /img/5fGPFHu_0V-720.webp 720w" sizes="(max-width: 720px) 50vw, 220px"></picture></span></figure><figure class="reel__item"><span class="phone-frame"><picture><source type="image/avif" srcset="/img/yHtHRCutEE-400.avif 400w, /img/yHtHRCutEE-720.avif 720w" sizes="(max-width: 720px) 50vw, 220px"><img loading="lazy" decoding="async" src="/img/yHtHRCutEE-400.webp" alt="Taking a loan: a green video panel with a play button, then What does this mean? says it is a 3 minute video and a representative can answer questions, with Back and Confirm buttons" width="720" height="1600" srcset="/img/yHtHRCutEE-400.webp 400w, /img/yHtHRCutEE-720.webp 720w" sizes="(max-width: 720px) 50vw, 220px"></picture></span></figure></div></div>
-<header class="chapter" style="--cw: 6"><p class="label">Week 4</p><h2 id="week-4" data-toc="Week 4">Does a local, recognisable guide...?</h2><p class="chapter__lede">Recognising a character isn't evidence that her guidance works.</p></header>
+<header class="chapter" style="--cw: 6"><p class="label">Week 4</p><h2 id="week-4">Does a local, recognisable guide...?</h2><p class="chapter__lede">Recognising a character isn't evidence that her guidance works.</p></header>
 <div class="sheet frame reel"><div class="reel__track" tabindex="0" role="region" aria-label="Guide screens: 3 images, scroll sideways"><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span></figure><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span></figure><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span></figure></div></div>
-<header class="chapter" style="--cw: 6"><p class="label">Week 5</p><h2 id="week-5" data-toc="Week 5">How much text is too much text?</h2><p class="chapter__lede">A language review turned the feedback into simpler instructions and clearer checkpoints.</p></header>
+<header class="chapter" style="--cw: 6"><p class="label">Week 5</p><h2 id="week-5">How much text is too much text?</h2><p class="chapter__lede">A language review turned the feedback into simpler instructions and clearer checkpoints.</p></header>
 <div class="sheet frame reel"><div class="reel__track" tabindex="0" role="region" aria-label="Language review screens: 3 images, scroll sideways"><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span></figure><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span></figure><figure class="reel__item"><span class="phone-frame phone-frame--empty" aria-hidden="true"></span></figure></div></div>
-<header class="chapter" style="--cw: 8"><p class="label">Week 6</p><h2 id="week-6" data-toc="Week 6">Creating a deterministic design pattern.</h2><p class="chapter__lede">This wasn't AI; every prompt, branch, validation message and next step is authored in advance.</p></header>
+<header class="chapter" style="--cw: 8"><p class="label">Week 6</p><h2 id="week-6">Creating a deterministic design pattern.</h2><p class="chapter__lede">This wasn't AI; every prompt, branch, validation message and next step is authored in advance.</p></header>
 <div class="spread-grid">
   <picture><source type="image/avif" srcset="/img/V1ue2C9irf-400.avif 400w, /img/V1ue2C9irf-800.avif 800w, /img/V1ue2C9irf-1200.avif 1200w" sizes="(max-width: 768px) 100vw, 888px"><img loading="lazy" decoding="async" src="/img/V1ue2C9irf-400.webp" style="--at: 1 / 13" alt="Interface pieces from the prototype: a Set up in 3 easy steps card with a step bar and an Update my profile button; a Details submitted badge with a hand sign; a data privacy card with an Account deletion link; Under maintenance, Online and Offline status pills; How to get a loan, save money and buy shares tiles; an app bar with tabs; chips; a snackbar; a text field; Light, Dark and Auto segmented buttons; and a restaurant card" width="1200" height="822" srcset="/img/V1ue2C9irf-400.webp 400w, /img/V1ue2C9irf-800.webp 800w, /img/V1ue2C9irf-1200.webp 1200w" sizes="(max-width: 768px) 100vw, 888px"></picture>
 </div>
@@ -196,9 +190,18 @@
 
 
         <div class="gap" aria-hidden="true"></div>
-        <footer class="sheet foot" id="contact" data-snap="">
+        <footer class="sheet foot" id="contact">
   <p class="foot__ask">Let’s create meaningful, systemic impact together.</p>
-  <a class="foot__mail" href="mailto:gathui@azadi.design">gathui@azadi.design</a>
+  <div class="foot__contact">
+    <a class="foot__mail" href="mailto:gathui@azadi.design">gathui@<wbr>azadi.design</a>
+    <span class="copy" hidden="">
+      <button type="button" class="icon-link copy__btn" data-copy="gathui@azadi.design" data-copy-select=".foot__mail" aria-label="Copy email address" title="Copy email address">
+        <svg class="copy__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h8"></path></svg>
+        <svg class="copy__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"></path></svg>
+      </button>
+      <span class="copy__note" role="status"></span>
+    </span>
+  </div>
   <div class="foot__base">
     <ul class="icon-links"><li><a class="icon-link" href="https://linkedin.com/in/azadigathui"><span class="visually-hidden">LinkedIn</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 10.5V17M8 7.25v.01M12 17v-6.5M12 13.5a2.5 2.5 0 0 1 5 0V17"></path></svg></a></li>
 <li><a class="icon-link" href="https://github.com/AzadiGathui"><span class="visually-hidden">GitHub</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg></a></li>
@@ -229,8 +232,8 @@
     <button type="button" class="toc-sheet__close" aria-label="Close contents">&#x2715;</button>
   </div>
   <ol>
-    <li><a href="#overview">Challenge</a></li>
-    <li><a href="#experiment">Experiment</a></li>
+    <li><a href="#overview">The challenge</a></li>
+    <li><a href="#experiment">The experiment</a></li>
     <li><a href="#week-1">Week 1</a></li>
     <li><a href="#week-2">Week 2</a></li>
     <li><a href="#week-3">Week 3</a></li>
@@ -239,7 +242,8 @@
     <li><a href="#week-6">Week 6</a></li>
   </ol>
 </dialog>
-<script type="speculationrules">
+
+  <a href="#" class="to-top page-top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></a><script type="speculationrules">
   {
     "prefetch": [{
       "where": {

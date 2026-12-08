@@ -36,7 +36,8 @@
   }
 
   for (const track of [...document.querySelectorAll(".reel__track"), ...spreads]) {
-    const items = [...track.children];
+    // (a publication page's stack is not a box in its swipe frame: its pictures are the steps)
+    const items = [...track.children].flatMap((el) => el.matches(".study--gallery .stack") ? [...el.children] : el);
     const label = track.getAttribute("aria-label")?.split(":")[0] || "images";
     const [prev, next] = [["Previous", "M15 6l-6 6 6 6"], ["Next", "M9 6l6 6-6 6"]].map(([word, d]) => {
       const b = document.createElement("button");
